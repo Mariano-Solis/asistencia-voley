@@ -27,7 +27,7 @@ El administrador habilita un profesor **después** de que éste cree su cuenta y
 
 ## Si aparece un problema
 
-- «Acceso institucional no disponible»: pedí al propietario que revise membresía y vigencia de la licencia de ensayo. La licencia temporal vence al terminar el 24/11/2026 en Argentina.
+- «Acceso institucional no disponible»: pedí al propietario que revise membresía y vigencia de la licencia de ensayo. Las licencias de ensayo JNN y Club Ficticio B se renovaron el 07/12/2026 y vencen al terminar el 09/12/2026 en Argentina; una futura entrega requiere definir vigencia comercial por separado.
 - Error al guardar: no repitas inmediatamente una emisión o canje de código. Actualizá los datos y comunicá el mensaje exacto al responsable.
 - «La operación terminó, pero no se pudieron actualizar los datos»: el guardado respondió correctamente y falló la lectura posterior. Tocá **Actualizar** antes de repetir el alta o la edición para evitar duplicados.
 - Court Track no disponible: seguí con la configuración manual. No se bloquea el uso deportivo.

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { fixtureTransferText, identicalBytes, parseForeignFixture, probeDenied, probeRows, probeZero, validForeignFixture } from './probeResults.js'
+import { fixtureTransferText, identicalBytes, ownObjectAbsent, parseForeignFixture, probeDenied, probeRows, probeZero, validForeignFixture } from './probeResults.js'
 
 // Diagnostic UI for the protected Preview only. It uses the current Supabase
 // Auth session and the ordinary publishable key; no elevated credentials.
@@ -84,10 +84,10 @@ export function IsolationProbe({ client, institution }) {
     if (own.logo) {
       const bucket = client.storage.from('pilot-branding')
       await attempt('escudo',async () => {
-        const removed = await bucket.remove([own.logo])
-        if (removed.error) throw removed.error
-        return bucket.download(own.logo)
-      },probeDenied)
+        await bucket.remove([own.logo])
+        const [folder,name] = own.logo.split('/')
+        return { list: await bucket.list(folder,{ limit:100, search:name }), path:own.logo }
+      },result => ownObjectAbsent(result.list,result.path))
     }
     if (own.session && own.player) await attempt('asistencia',() => client.from('attendance').delete().eq('institution_id',institution.id).eq('session_id',own.session).eq('player_id',own.player))
     if (own.session) await attempt('jornada',() => client.from('training_sessions').delete().eq('institution_id',institution.id).eq('id',own.session).select('id'),result => probeRows(result)?.length === 1)

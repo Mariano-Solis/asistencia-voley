@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { identicalBytes,probeDenied,probeZero,validForeignFixture,fixtureTransferText,parseForeignFixture } from '../src/pilot/probeResults.js'
+import { identicalBytes,ownObjectAbsent,probeDenied,probeZero,validForeignFixture,fixtureTransferText,parseForeignFixture } from '../src/pilot/probeResults.js'
 
 test('the browser isolation panel never counts a server failure as a RLS pass', () => {
   assert.equal(probeDenied({ data:null,error:{message:'server failure'},status:500 }),false)
@@ -10,6 +10,14 @@ test('the browser isolation panel never counts a server failure as a RLS pass', 
   assert.equal(probeDenied({ data:[],error:null,status:200 }),true)
   assert.equal(probeDenied({ data:null,error:{message:'forbidden'},status:403 }),true)
   assert.equal(probeDenied({ data:null,error:{message:'missing',status:404} }),true)
+})
+
+test('cleanup checks the exact own object after a deletion response is lost', () => {
+  const path='10000000-0000-4000-8000-000000000001/logo.png'
+  assert.equal(ownObjectAbsent({data:[],error:null},path),true)
+  assert.equal(ownObjectAbsent({data:[{name:'other-logo.png'}],error:null},path),true)
+  assert.equal(ownObjectAbsent({data:[{name:'logo.png'}],error:null},path),false)
+  assert.equal(ownObjectAbsent({data:null,error:{message:'unavailable'}},path),false)
 })
 
 test('the browser isolation probe compares private file bytes, not only file size', () => {

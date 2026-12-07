@@ -12,6 +12,14 @@ export function probeDenied(result) {
   return [400,401,403,404].includes(status)
 }
 
+// A delete may succeed while its response is lost. Verify the exact object in
+// the current institution folder rather than treating a 400 download as proof.
+export function ownObjectAbsent(listResult, path) {
+  if (listResult?.error || !Array.isArray(listResult?.data)) return false
+  const name = path.split('/').at(-1)
+  return !listResult.data.some(item => item.name === name)
+}
+
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export function validForeignFixture(own, target) {
   if (!own || !target || own.institution === target.institution) return false
