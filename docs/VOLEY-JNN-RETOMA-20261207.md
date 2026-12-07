@@ -14,7 +14,7 @@ Objetivo solicitado: evaluación para el 08/12/2026. La fecha anterior del 23/11
 
 ## Camino crítico de la entrega
 
-1. Acceder como propietario **sin reintentos a ciegas**; si no se recuerda la contraseña, usar **una** recuperación oficial cuando el envío de Auth esté disponible y establecerla personalmente. Renovar desde el panel ambas licencias de ensayo con fecha controlada. No activar al administrador definitivo.
+1. **Completado el 07/12:** el propietario accedió al panel y renovó ambas licencias de ensayo con fecha controlada; comprobar de nuevo su vigencia antes de ensayos posteriores. No activar al administrador definitivo.
 3. Recuperar de modo oficial el acceso a las dos cuentas de ensayo, cada una en una sesión independiente. El SSO de Vercel protege la Preview, y Supabase Auth controla la cuenta de la aplicación; son pasos diferentes.
 4. Ejecutar `scripts/pilot-jwt-isolation.mjs` o el panel `?qa=1` con **dos JWT Auth institucionales reales**: GET, POST, PATCH, DELETE y Storage ajeno/propio. Comprobar RLS y limpiar únicamente sus fixtures. No guardar JWT en logs ni en Git. Sin esto, las filas 17–18 siguen bloqueadas.
 5. Ensayar el recorrido autenticado de comprador en escritorio y Android: categoría, jugador, asistencia, historial, filtros, CSV y cierre. Registrar evidencia de cada fila de aceptación. No declarar prueba física si se usa emulación.
@@ -24,6 +24,12 @@ Objetivo solicitado: evaluación para el 08/12/2026. La fecha anterior del 23/11
 
 **C — ENTREGA NO AUTORIZABLE como equivalente al original.** C18 registró **0/10 bloques de paridad completa** y **8/20 (40 %) de aceptación**. El build verde y la reactivación de Supabase no alteran esos valores. Puede mostrarse un avance técnico acotado bajo acceso protegido si se explica su alcance, pero la entrega comprometida como aplicación equivalente requiere los módulos y ensayos anteriores.
 
+## Renovación de ensayos verificada el 07/12
+
+El propietario informó que renovó las dos licencias desde el panel. Una consulta de solo lectura en el proyecto comercial comprobó que `jnn` y `club-ficticio-b-20261122` siguen institucionalmente `active`, cada uno con una membresía activa y una licencia `active`, vigente hasta **10/12/2026 02:59:59 UTC = 09/12/2026 23:59:59 Argentina**. `license_current=true` en ambos casos. El historial registra una operación `license_activated` del 07/12 para cada club y el actor coincide con `platform_owners`; no se registran UID ni correos en este informe. No se generaron códigos nuevos ni se tocaron las cuentas definitivas.
+
+Esta evidencia verifica el estado de las licencias y la autoría administrativa de las renovaciones; **no verifica** el acceso real de los dos administradores, ni PostgREST/Storage con dos JWT. La matriz original queda en **8/20 (40 %)** y la paridad completa en **0/10** hasta ejecutar los recorridos correspondientes.
+
 ## Punto de retorno
 
-Verificar el estado del proyecto comercial con `supabase_get_project` antes de nuevas pruebas. El punto exacto actual es `ACTIVE_HEALTHY`, licencias vencidas y ninguna sesión JWT de las cuentas de ensayo en este entorno. Revisar la rama remota y la Preview C18 antes de cualquier nuevo despliegue.
+Verificar el estado del proyecto comercial con `supabase_get_project` antes de nuevas pruebas. El punto exacto actual es `ACTIVE_HEALTHY`, licencias de ensayo vigentes hasta el 09/12 y ninguna sesión JWT de las cuentas de ensayo en este entorno. Revisar la rama remota y la Preview comercial antes de cualquier nuevo despliegue.
