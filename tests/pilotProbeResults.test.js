@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { identicalBytes,probeDenied,probeZero,validForeignFixture } from '../src/pilot/probeResults.js'
+import { identicalBytes,probeDenied,probeZero,validForeignFixture,fixtureTransferText,parseForeignFixture } from '../src/pilot/probeResults.js'
 
 test('the browser isolation panel never counts a server failure as a RLS pass', () => {
   assert.equal(probeDenied({ data:null,error:{message:'server failure'},status:500 }),false)
@@ -25,4 +25,9 @@ test('the browser probe rejects malformed or mismatched foreign fixture paths', 
   assert.equal(validForeignFixture({institution},target),false)
   assert.equal(validForeignFixture({institution:'60000000-0000-4000-8000-000000000006'},{...target,player:'typo'}),false)
   assert.equal(validForeignFixture({institution:'60000000-0000-4000-8000-000000000006'},{...target,logo:`60000000-0000-4000-8000-000000000006/50000000-0000-4000-8000-000000000005.png`}),false)
+  const own={institution:'60000000-0000-4000-8000-000000000006'}
+  assert.deepEqual(parseForeignFixture(fixtureTransferText(target),own),target)
+  assert.deepEqual(parseForeignFixture(JSON.stringify({...target,access_token:'not-for-transfer'}),own),target)
+  assert.throws(() => parseForeignFixture(fixtureTransferText(target),{institution}),/otro club/)
+  assert.throws(() => parseForeignFixture('{',own),/completa/)
 })

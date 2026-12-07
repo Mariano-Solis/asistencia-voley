@@ -19,3 +19,18 @@ export function validForeignFixture(own, target) {
   return typeof target.name === 'string' && target.name.trim().length >= 2
     && new RegExp(`^${target.institution}/${uuid.source.slice(1,-1)}[.]png$`,'i').test(target.logo || '')
 }
+
+const fixtureFields = ['institution','name','category','player','session','logo']
+export function fixtureTransferText(fixture) {
+  return JSON.stringify(Object.fromEntries(fixtureFields.map(field => [field,fixture[field]])))
+}
+
+export function parseForeignFixture(text, own) {
+  if (typeof text !== 'string' || text.length > 2000) throw new Error('La ficha de ensayo es demasiado larga o inválida.')
+  let parsed
+  try { parsed = JSON.parse(text) } catch { throw new Error('Pegá la ficha completa del otro club.') }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('La ficha de ensayo es inválida.')
+  const target = Object.fromEntries(fixtureFields.map(field => [field,parsed[field]]))
+  if (!validForeignFixture(own,target)) throw new Error('La ficha no corresponde a otro club o tiene datos incompletos.')
+  return target
+}

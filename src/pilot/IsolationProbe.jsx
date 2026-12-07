@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { identicalBytes, probeDenied, probeRows, probeZero, validForeignFixture } from './probeResults.js'
+import { fixtureTransferText, identicalBytes, parseForeignFixture, probeDenied, probeRows, probeZero, validForeignFixture } from './probeResults.js'
 
 // Diagnostic UI for the protected Preview only. It uses the current Supabase
 // Auth session and the ordinary publishable key; no elevated credentials.
@@ -10,6 +10,7 @@ export function IsolationProbe({ client, institution }) {
     try { return JSON.parse(sessionStorage.getItem(storageKey) || 'null') } catch { return null }
   })
   const [target, setTarget] = useState({ institution:'',name:'',category:'',player:'',session:'',logo:'' })
+  const [foreignText, setForeignText] = useState('')
   const [report, setReport] = useState([])
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -106,8 +107,8 @@ export function IsolationProbe({ client, institution }) {
 
   return <section><h2>Ensayo de aislamiento con sesión real</h2><p>Solo para la Preview protegida. Ejecutá primero Preparar en cada club. Intercambiá únicamente los identificadores ficticios; nunca compartas enlaces de acceso, JWT ni contraseñas. Copiá los identificadores exactamente: un ID inventado o un archivo inexistente puede producir una denegación engañosa. Cada comprobación usa la sesión Auth actual y PostgREST/Storage reales.</p>
     <button disabled={busy || Boolean(own)} onClick={prepare}>Preparar datos propios</button>
-    {own && <><p>Datos propios de esta sesión (copiá los valores al otro ensayo):</p><dl>{Object.entries(own).map(([key,value]) => <React.Fragment key={key}><dt>{key}</dt><dd>{value}</dd></React.Fragment>)}</dl></>}
-    <form onSubmit={event => { event.preventDefault(); check() }}><h3>Datos ficticios del otro club</h3>{Object.entries(target).map(([key,value]) => <label key={key}>{key}<input value={value} onChange={event => setTarget(current => ({...current,[key]:event.target.value.trim()}))} required autoComplete="off" /></label>)}<button disabled={busy || !own?.logo}>Ejecutar denegaciones cruzadas</button></form>
+    {own?.logo && <label>Ficha ficticia propia para copiar al otro club<textarea readOnly rows="4" value={fixtureTransferText(own)} onFocus={event => event.currentTarget.select()} /></label>}
+    <form onSubmit={event => { event.preventDefault(); check() }}><h3>Datos ficticios del otro club</h3><label>Pegá aquí la ficha del otro club<textarea rows="4" value={foreignText} onChange={event => setForeignText(event.target.value)} /></label><button type="button" disabled={busy || !own?.logo || !foreignText.trim()} onClick={() => { try { setTarget(parseForeignFixture(foreignText,own)); setMessage('Ficha ficticia del otro club cargada. Podés ejecutar la prueba.')} catch (error) { setMessage(error.message) } }}>Cargar ficha del otro club</button><details><summary>Revisar los identificadores</summary>{Object.entries(target).map(([key,value]) => <label key={key}>{key}<input value={value} onChange={event => setTarget(current => ({...current,[key]:event.target.value.trim()}))} required autoComplete="off" /></label>)}</details><button disabled={busy || !own?.logo || !validForeignFixture(own,target)}>Ejecutar denegaciones cruzadas</button></form>
     {report.length > 0 && <ul>{report.map(item => <li key={item.label}>{item.label}: <strong>{item.result}</strong></li>)}</ul>}
     {report.length > 0 && <button disabled={busy} onClick={downloadReport}>Descargar informe sin credenciales</button>}
     {message && <p className="notice" role="status">{message}</p>}
