@@ -52,11 +52,14 @@ function Pilot() {
   const [professorPermissions, setProfessorPermissions] = useState([])
   const [sessions, setSessions] = useState([])
   const [attendance, setAttendance] = useState([])
+  const [loadedInstitutionId, setLoadedInstitutionId] = useState(null)
+  const [dataLoadError, setDataLoadError] = useState(false)
   const [section, setSection] = useState('asistencia')
   const [boardOpen, setBoardOpen] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const actionRunning = useRef(false)
+  const dataGeneration = useRef(0)
   const [category, setCategory] = useState('')
   const [date, setDate] = useState(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }))
 
@@ -82,7 +85,8 @@ function Pilot() {
     return () => { active = false; subscription.unsubscribe(); window.removeEventListener('focus', onFocus) }
   }, [])
   useEffect(() => {
-    setMembership(null); setInstitution(null); setAccountStatus(null); setIsOwner(false); setIssuedCode(''); setCategories([]); setPlayers([]); setProfessors([]); setProfessorPermissions([]); setSessions([]); setAttendance([])
+    dataGeneration.current += 1
+    setMembership(null); setInstitution(null); setAccountStatus(null); setIsOwner(false); setIssuedCode(''); setCategories([]); setPlayers([]); setProfessors([]); setProfessorPermissions([]); setSessions([]); setAttendance([]); setLoadedInstitutionId(null); setDataLoadError(false)
     if (session) {
       setContextLoading(true)
       Promise.allSettled([refreshMembership(),refreshOwner()]).then(results => {
@@ -91,7 +95,11 @@ function Pilot() {
       })
     } else setContextLoading(false)
   }, [session?.access_token])
-  useEffect(() => { if (institution) refreshData().catch(showError) }, [institution?.id])
+  useEffect(() => {
+    dataGeneration.current += 1
+    if (institution) loadInstitutionData().catch(showError)
+    return () => { dataGeneration.current += 1 }
+  }, [institution?.id])
   useEffect(() => {
     let active = true
     setLogoSrc('')
@@ -146,6 +154,7 @@ function Pilot() {
   }
   async function refreshData() {
     const id = institution.id
+    const generation = dataGeneration.current
     const [cats, members, dates, marks, privateRows, scopeRows] = await Promise.all([
       query('categories', '*', [['institution_id', id]]),
       query('players', '*', [['institution_id', id]]),
@@ -157,11 +166,24 @@ function Pilot() {
         ? query('professor_category_permissions', '*', [['institution_id', id]]) : Promise.resolve([])
     ])
     const details = new Map(privateRows.map(row => [row.player_id,row]))
-    setCategories(cats); setPlayers(members.map(player => ({...player,...(details.get(player.id) || {})}))); setSessions(dates); setAttendance(marks); setProfessorPermissions(scopeRows)
+    let professorRows = null
     if (membership?.role === 'super_admin') {
       const { data, error } = await client.rpc('pilot_list_professors',{ p_institution: id })
       if (error) throw error
-      setProfessors(data)
+      professorRows = data
+    }
+    if (generation !== dataGeneration.current) return
+    setCategories(cats); setPlayers(members.map(player => ({...player,...(details.get(player.id) || {})}))); setSessions(dates); setAttendance(marks); setProfessorPermissions(scopeRows)
+    if (professorRows) setProfessors(professorRows)
+    setLoadedInstitutionId(id)
+  }
+  async function loadInstitutionData() {
+    const generation = dataGeneration.current
+    setDataLoadError(false)
+    try { await refreshData() }
+    catch (error) {
+      if (generation !== dataGeneration.current) return
+      setDataLoadError(true); throw error
     }
   }
   async function refreshAttendance() {
@@ -248,6 +270,7 @@ function Pilot() {
     </div> : isOwner && !institution ? <section><h2>Propietario de plataforma</h2><p>El control de licencias y códigos se ejerce únicamente desde esta cuenta. El código aparecerá una sola vez: entregalo por un canal privado al correo designado.</p><form onSubmit={event => { event.preventDefault(); const form = event.currentTarget, data = new FormData(form); run(async () => { const { error } = await client.rpc('pilot_create_institution',{ p_slug:String(data.get('slug')).trim(),p_name:String(data.get('name')).trim() }); if (error) throw error; form.reset(); setMessage('Institución creada en estado pendiente.') }, { refresh:'owner' }) }}><h3>Agregar institución</h3><label>Identificador<input name="slug" pattern="[a-z0-9-]{2,40}" required placeholder="nuevo-club"/></label><label>Nombre<input name="name" minLength="2" maxLength="100" required/></label><button disabled={busy}>Crear institución pendiente</button></form>{ownerInstitutions.map(item => <div key={item.id}><h3>{item.name}</h3><p>Estado: {item.status} · Licencia: {licenseDisplayStatus(ownerLicenses.find(l => l.institution_id === item.id))} · Vigencia: {ownerLicenses.find(l => l.institution_id === item.id)?.expires_at ? new Date(ownerLicenses.find(l => l.institution_id === item.id).expires_at).toLocaleDateString('es-AR') : '—'}</p><form onSubmit={event => { event.preventDefault(); const data = new FormData(event.currentTarget); run(async () => { const { error } = await client.rpc('pilot_set_license',{ p_institution: item.id,p_expires: new Date(`${data.get('expires')}T23:59:59-03:00`).toISOString(),p_active: true }); if (error) throw error; setMessage('Licencia activada.') }, { refresh:'owner' }) }}><label>Vigencia hasta<input name="expires" type="date" required/></label><button disabled={busy}>Activar o renovar licencia</button></form><button disabled={busy || item.status !== 'active'} onClick={() => run(async () => { const { error } = await client.rpc('pilot_set_license',{ p_institution: item.id,p_expires: null,p_active: false }); if (error) throw error; setIssuedCode(''); setMessage('Licencia suspendida.') }, { refresh:'owner' })}>Suspender licencia</button><form onSubmit={event => { event.preventDefault(); const data = new FormData(event.currentTarget); run(async () => { const { data: code,error } = await client.rpc('pilot_issue_code',{ p_institution: item.id,p_email: emailOf(data.get('email')) }); if (error) throw error; setIssuedCode(code) }, { refresh:'owner' }) }}><label>Correo del administrador<input name="email" type="email" required/></label><button disabled={busy || item.status !== 'active' || !licenseCanIssueCode(ownerLicenses.find(l => l.institution_id === item.id))}>Emitir código personal</button></form><details><summary>Historial de operaciones ({ownerEvents[item.id]?.length || 0})</summary><ul>{(ownerEvents[item.id] || []).map((event,index) => <li key={index}>{new Date(event.created_at).toLocaleString('es-AR')} · {event.event} · {event.actor_id?.slice(0,8) || 'sistema'}</li>)}</ul></details><CourtTrackFinder institution={item} client={client} onSaved={refreshOwner} /></div>)}{issuedCode && <p className="notice">Código emitido (se muestra solo ahora): <strong>{issuedCode}</strong> <button onClick={() => setIssuedCode('')}>Ocultar</button></p>}</section>
     : accountStatus && !institution ? <section className="auth-card"><h2>Acceso institucional no disponible</h2><p>{unavailableAccountMessage(accountStatus)}</p><button onClick={() => run(refreshMembership)} disabled={busy}>Comprobar nuevamente</button></section>
     : !institution ? <section><h2>Activación institucional</h2><p>Si sos propietario de la plataforma, tu acceso se habilita mediante verificación administrativa: no necesitás un código. Si sos administrador de una institución, ingresá el código personal que te entregó el propietario. Los profesores deben esperar la habilitación de su administrador.</p><button disabled={busy} onClick={() => run(async () => { await Promise.all([refreshMembership(),refreshOwner()]) })}>Comprobar acceso nuevamente</button><form onSubmit={event => { event.preventDefault(); const code = new FormData(event.currentTarget).get('code'); run(async () => { const { error } = await client.rpc('pilot_redeem_code', { p_code: String(code).trim() }); if (error) throw error; await refreshMembership() }) }}><label>Código de activación<input name="code" required autoComplete="off"/></label><button disabled={busy}>Canjear código</button></form></section>
+    : loadedInstitutionId !== institution.id ? <section><h2>Datos del club</h2><p role="status">{dataLoadError ? 'No se pudieron cargar las categorías y los jugadores. Comprobá la conexión y volvé a intentar.' : 'Cargando categorías, jugadores y asistencia…'}</p>{dataLoadError && <button disabled={busy} onClick={() => run(loadInstitutionData, { refresh:false })}>Reintentar carga</button>}</section>
     : <><nav aria-label="Secciones del club">{[['asistencia','Asistencia'],...(canManagePlayers ? [['jugadores','Jugadores']] : []),['categorias','Categorías'],...(membership?.role === 'super_admin' ? [['profesores','Profesores']] : []),['historial','Historial'],['pizarra','Pizarra'],['identidad','Identidad'],...(import.meta.env.VITE_PILOT_BUILD === '1' && location.search.includes('qa=1') && membership?.role === 'super_admin' ? [['seguridad','Ensayo de aislamiento']] : [])].map(([id,label]) => <button className={section === id ? 'selected' : ''} aria-current={section === id ? 'page' : undefined} key={id} onClick={() => setSection(id)}>{label}</button>)}<button onClick={() => run(refreshData, { refresh:false })} disabled={busy}>Actualizar</button></nav>
       <p>Institución: {institution.name} · Rol: {membership?.role === 'super_admin' ? 'Administrador' : 'Profesor'}</p>
       {section === 'categorias' && <CategoryManager client={client} institution={institution} categories={categories} canEdit={membership?.role === 'super_admin'} busy={busy} run={run} insert={insert} announce={setMessage} parityEnabled={playerParityEnabled} />}

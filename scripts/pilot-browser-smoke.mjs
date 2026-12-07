@@ -101,6 +101,7 @@ try {
   browser = await chromium.launch({headless:true,executablePath,args:['--no-sandbox']})
   for (const viewport of advanced ? [{width:390,height:844,role:'super_admin',scenario:'advanced'}] : parity ? [{width:390,height:844,role:'super_admin',scenario:'parity'},{width:390,height:844,role:'professor',scenario:'parity-professor'}] : [{width:390,height:844,role:'super_admin'},
     {width:1280,height:800,role:'super_admin'}, {width:390,height:844,role:'professor'},
+    {width:390,height:844,role:'super_admin',scenario:'loading'},
     {width:390,height:844,role:'super_admin',scenario:'read-outage'},
     {width:390,height:844,role:'super_admin',scenario:'suspension'}]) {
     role = viewport.role
@@ -108,6 +109,11 @@ try {
     licenseExpired = false
     store.institution_memberships[0].role = role
     for (const table of ['categories','players','player_private_details','professor_category_permissions','training_sessions','attendance']) store[table] = []
+    if (viewport.scenario === 'loading') {
+      const categoryId=randomUUID()
+      store.categories.push({id:categoryId,institution_id:club,name:'Sub16 Piloto',active:true})
+      store.players.push({id:randomUUID(),institution_id:club,category_id:categoryId,full_name:'Jugador de prueba JNN',active:true})
+    }
     if (viewport.scenario === 'parity-professor') store.categories.push({id:randomUUID(),institution_id:club,name:'Sub 16',gender:'female',active:true})
     const context = await browser.newContext({viewport,acceptDownloads:true})
     const page = await context.newPage()
@@ -160,6 +166,10 @@ try {
       else if (playerReadOutage && path==='/rest/v1/players' && method==='GET') {
         response = json({message:'Temporary simulated read outage'},503)
       }
+      else if (viewport.scenario === 'loading' && path==='/rest/v1/categories' && method==='GET') {
+        await new Promise(resolve => setTimeout(resolve,800))
+        response=respondRest(method,'categories',url,request)
+      }
       else if (path.startsWith('/rest/v1/')) response=respondRest(method,path.split('/')[3],url,request)
       else { unexpected.push(`${method} ${path}`); response=json({message:'Unexpected mocked endpoint'},404) }
       calls.push(`${method} ${path} => ${response.status}`)
@@ -182,6 +192,10 @@ try {
     await login.getByLabel('Correo').fill('admin@example.test')
     await login.getByLabel('Contraseña').fill('clave-ficticia')
     await login.getByRole('button',{name:'Iniciar sesión'}).click()
+    if (viewport.scenario === 'loading') {
+      await page.getByRole('heading',{name:'Datos del club'}).waitFor()
+      await page.getByRole('status').getByText(/Cargando categorías, jugadores y asistencia/).waitFor()
+    }
     try { await page.getByRole('heading',{name:'Asistencia'}).waitFor({timeout:10000}) }
     catch (error) {
       // The account and all endpoints here are fictitious. Never print actual
@@ -189,6 +203,15 @@ try {
       console.error('Mock journey stopped at:',(await page.locator('body').innerText()).slice(0,1500))
       console.error('Mock calls:',calls,'Unexpected mock endpoints:',unexpected,'Page errors:',errors)
       throw error
+    }
+    if (viewport.scenario === 'loading') {
+      await page.getByLabel('Categoría').selectOption(store.categories[0].id)
+      await page.getByRole('button',{name:'Jugadores'}).click()
+      await page.getByText('Jugador de prueba JNN').waitFor()
+      assert.deepEqual(errors,[])
+      await context.close()
+      console.log('PASS mocked delayed club load keeps attendance hidden until categories arrive (no real JWT)')
+      continue
     }
     if (role === 'super_admin' && !viewport.scenario) {
       await page.getByRole('button',{name:'Pizarra',exact:true}).click()

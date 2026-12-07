@@ -30,6 +30,14 @@ El propietario informó que renovó las dos licencias desde el panel. Una consul
 
 Esta evidencia verifica el estado de las licencias y la autoría administrativa de las renovaciones; **no verifica** el acceso real de los dos administradores, ni PostgREST/Storage con dos JWT. La matriz original queda en **8/20 (40 %)** y la paridad completa en **0/10** hasta ejecutar los recorridos correspondientes.
 
+## Acceso de ensayo y carga inicial
+
+El titular mostró el panel autenticado de JNN con rol Administrador, pero el selector de categorías aparecía inicialmente vacío. Consulta de solo lectura en el proyecto comercial: JNN y Club Ficticio B conservan **una categoría activa, un jugador activo y una jornada cada uno**. La imagen aislada no determina si se trató de carga en curso o de un error de lectura. La nueva interfaz mantiene la sección deportiva oculta hasta concluir la carga de categorías, jugadores, jornadas y permisos; si falla, muestra un error recuperable con «Reintentar carga». Además descarta resultados tardíos al cambiar de sesión o institución. Se preparó un caso Chromium con respuestas de Supabase simuladas y categoría retrasada; **no se ejecutó en el navegador local**, porque el wrapper `/usr/bin/chromium` apunta a `/usr/lib/chromium/chromium`, ausente en este entorno. Debe aprobar en CI y verificarse luego con sesión real.
+
+La casilla temporal original de Club Ficticio B ya no es accesible para el titular. **No se enviaron correos a esa casilla ni se cambiaron sus credenciales o su membresía.** Para dos JWT reales hace falta otra casilla controlada y confirmada, crear mediante Supabase Auth una identidad nueva de ensayo y emitir/canjear otro código desde el panel del propietario para Club B. Mantener el administrador antiguo y los registros deportivos existentes hasta que el nuevo ensayo pase las pruebas; no usar la sesión del propietario como sustituto del administrador B.
+
+Esta revisión aprobó **46/46** tests locales, compilación piloto **104 módulos**, compilación general **199 módulos** y smoke HTTP local. La nueva prueba de navegación sigue **pendiente de CI** y las filas 17–18 de la matriz continúan pendientes.
+
 ## Punto de retorno
 
 Verificar el estado del proyecto comercial con `supabase_get_project` antes de nuevas pruebas. El punto exacto actual es `ACTIVE_HEALTHY`, licencias de ensayo vigentes hasta el 09/12 y ninguna sesión JWT de las cuentas de ensayo en este entorno. Revisar la rama remota y la Preview comercial antes de cualquier nuevo despliegue.
