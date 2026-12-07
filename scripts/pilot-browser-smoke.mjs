@@ -278,8 +278,8 @@ try {
       assert.match(csv,/"Actividad";"Jugador";"Estado"/)
       assert.match(csv,/"Partido";"Jugadora ensayo";"Tarde"/)
       await page.getByLabel('Categoría').selectOption(store.categories[0].id)
-      await page.getByLabel('Desde').fill('2026-11-23')
-      await page.getByLabel('Hasta').fill('2026-11-23')
+      await page.getByLabel('Desde').fill(store.training_sessions[0].session_date)
+      await page.getByLabel('Hasta').fill(store.training_sessions[0].session_date)
       const workbookPromise=page.waitForEvent('download')
       await page.getByRole('button',{name:'Descargar informe XLSX'}).click()
       const workbook=await workbookPromise

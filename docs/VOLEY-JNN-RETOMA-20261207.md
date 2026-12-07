@@ -38,6 +38,8 @@ La casilla temporal original de Club Ficticio B ya no es accesible para el titul
 
 Esta revisión aprobó **46/46** tests locales, compilación piloto **104 módulos**, compilación general **199 módulos** y smoke HTTP local. La nueva prueba de navegación sigue **pendiente de CI** y las filas 17–18 de la matriz continúan pendientes.
 
+La primera ejecución CI de Chromium del commit `ce02e9c` aprobó seis recorridos básicos (incluido el retraso de categorías) y dos de paridad ampliada, pero falló en la descarga XLSX avanzada: la prueba seleccionaba una fecha fija del 23/11 aunque su jornada ficticia se creaba con la fecha actual. Se corrigió el período de ensayo para usar la fecha efectiva de esa jornada. Esto corrige **la prueba**, no demuestra una descarga con Supabase real; repetir CI antes de aprobar el recorrido avanzado.
+
 ## Punto de retorno
 
 Verificar el estado del proyecto comercial con `supabase_get_project` antes de nuevas pruebas. El punto exacto actual es `ACTIVE_HEALTHY`, licencias de ensayo vigentes hasta el 09/12 y ninguna sesión JWT de las cuentas de ensayo en este entorno. Revisar la rama remota y la Preview comercial antes de cualquier nuevo despliegue.
