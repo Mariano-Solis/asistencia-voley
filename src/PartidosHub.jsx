@@ -119,8 +119,9 @@ export default function PartidosHub({allowedCategories=null,unrestricted=false,c
 
   const permitted=useMemo(()=>{
     const source=mode==="live"?(data?.live||[]):(data?.results||[]);
-    if(!allowedKeys)return source;
-    return source.filter(match=>allowedKeys.has(match.permissionKey));
+    const female=source.filter(match=>match.branch==="female");
+    if(!allowedKeys)return female;
+    return female.filter(match=>allowedKeys.has(match.permissionKey));
   },[data,mode,allowedKeys]);
 
   const branches=useMemo(()=>[...new Set(permitted.map(match=>match.branch).filter(Boolean))],[permitted]);

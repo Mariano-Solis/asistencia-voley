@@ -8,10 +8,6 @@ const TABLE_CATALOG = [
   { key: "female:level1:sub18", branch: "female", competition: "level1", category: "sub18", apiCategory: "sub18", label: "Sub 18", tournamentId: 900, stageId: 3643 },
   { key: "female:level1:mayores", branch: "female", competition: "level1", category: "mayores", apiCategory: "mayores", label: "Primera", tournamentId: 901, stageId: 3644 },
 
-  { key: "male:level1:sub14", branch: "male", competition: "level1", category: "sub14", apiCategory: "sub14", label: "Sub 14", tournamentId: 896, stageId: 3639 },
-  { key: "male:level1:sub16", branch: "male", competition: "level1", category: "sub16", apiCategory: "sub16", label: "Sub 16", tournamentId: 895, stageId: 3638 },
-  { key: "male:level1:sub18", branch: "male", competition: "level1", category: "sub18", apiCategory: "sub18", label: "Sub 18", tournamentId: 894, stageId: 3637 },
-  { key: "male:level1:mayores", branch: "male", competition: "level1", category: "mayores", apiCategory: "mayores", label: "Primera", tournamentId: 893, stageId: 3636 },
 
   { key: "female:level3:sub12", branch: "female", competition: "level3", category: "sub12", apiCategory: "n3_sub12", label: "Sub 12", tournamentId: 915, stageId: 3694 },
   { key: "female:level3:sub14a", branch: "female", competition: "level3", category: "sub14a", apiCategory: "n3_sub14_a", label: "Sub 14 · Zona A", tournamentId: 913, stageId: 3691 },
@@ -23,7 +19,6 @@ const TABLE_CATALOG = [
 
 const DEFAULT_SELECTED = {
   "female:level1": ["female:level1:sub14", "female:level1:sub16", "female:level1:sub18", "female:level1:mayores"],
-  "male:level1": ["male:level1:sub14", "male:level1:sub16", "male:level1:sub18", "male:level1:mayores"],
   "female:level3": [],
   "female:master": [],
 };

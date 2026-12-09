@@ -105,7 +105,7 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
   const [message, setMessage] = useState("");
   const [showExport, setShowExport] = useState(false);
   const [exportRoundIds, setExportRoundIds] = useState([]);
-  const [exportBranches, setExportBranches] = useState(["female", "male"]);
+  const [exportBranches, setExportBranches] = useState(["female"]);
   const [exportCategoryKeys, setExportCategoryKeys] = useState([]);
   const [exportMessage, setExportMessage] = useState("");
   const [fixtureBranch, setFixtureBranch] = useState("all");
@@ -188,9 +188,9 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
       const matches = Array.isArray(round.matches) ? round.matches : [];
       return {
         ...round,
-        matches: unrestricted || !allowedKeys
+        matches: (unrestricted || !allowedKeys
           ? matches
-          : matches.filter((match) => allowedKeys.has(match.permissionKey)),
+          : matches.filter((match) => allowedKeys.has(match.permissionKey))).filter((match) => matchBranch(match) === "female"),
       };
     });
   }, [data, unrestricted, allowedKeys]);
@@ -335,7 +335,7 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
   }, [programCategories, programCategoryKeys]);
 
   const leagueFixtures = useMemo(() => {
-    const source = Array.isArray(data?.leagueFixtures) ? data.leagueFixtures : [];
+    const source = (Array.isArray(data?.leagueFixtures) ? data.leagueFixtures : []).filter((match) => matchBranch(match) === "female");
     return unrestricted || !allowedKeys
       ? source
       : source.filter((match) => allowedKeys.has(match.permissionKey));
@@ -516,7 +516,7 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
 
   function openExportPanel() {
     setExportRoundIds(rounds.map((round) => Number(round.round)));
-    setExportBranches(["female", "male"]);
+    setExportBranches(["female"]);
     setExportCategoryKeys(exportCategories.map((category) => category.key));
     setExportMessage("");
     setShowExport(true);
@@ -568,7 +568,7 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
   function changeBranchMode(value) {
     setExportMessage("");
     if (value === "all") {
-      setExportBranches(["female", "male"]);
+      setExportBranches(["female"]);
       setExportCategoryKeys(exportCategories.map((category) => category.key));
       return;
     }
