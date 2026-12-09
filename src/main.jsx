@@ -73,6 +73,7 @@ import './mgsm-history-analytics.css'
 import './mgsm-standings.css'
 import './mgsm-programacion.css'
 import './mgsm-partidos.css'
+import './jnn-payment-setup.css'
 
 document.documentElement.style.setProperty('--mgsm-logo-url', `url("${officialLogo}")`)
 

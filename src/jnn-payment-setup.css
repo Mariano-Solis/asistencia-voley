@@ -1,0 +1,85 @@
+/* Pantalla de activación de pagos de Junín. Conserva la paleta institucional. */
+main.app .payment-destination-config {
+  width: min(100%, 940px);
+  margin: 0 auto 18px;
+  padding: 0 0 24px;
+  overflow: hidden;
+  border: 1px solid #e2e7dc;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(21, 42, 43, .09);
+}
+main.app .payment-destination-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px 28px;
+  color: #fff;
+  background: linear-gradient(115deg, #6b9e12 0%, #83b424 48%, #122847 100%);
+}
+main.app .payment-destination-icon {
+  display: grid;
+  flex: 0 0 62px;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .4);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .18);
+  font-size: 29px;
+}
+main.app .payment-destination-eyebrow { display: block; font-size: 11px; font-weight: 800; letter-spacing: .12em; opacity: .88; }
+main.app .payment-destination-hero h2 { margin: 3px 0 2px; color: #fff; font-size: clamp(26px, 4vw, 38px); line-height: 1.13; }
+main.app .payment-destination-hero p { margin: 0; color: #fff; font-size: 15px; line-height: 1.45; opacity: .95; }
+main.app .payment-destination-intro { margin: 22px 28px 0; padding: 14px 17px; border-radius: 12px; background: #f3f7eb; color: #33423b; font-size: 14px; line-height: 1.5; }
+main.app .payment-destination-config form { display: grid; gap: 17px; margin: 22px 28px 0; }
+main.app .payment-destination-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+main.app .payment-destination-field label { display: block; color: #263238; font-size: 14px; font-weight: 800; line-height: 1.35; }
+main.app .payment-destination-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  min-height: 52px;
+  padding: 0 15px;
+  border: 1px solid #cbd5df;
+  border-radius: 12px;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+main.app .payment-destination-field input:focus-visible { outline: 3px solid rgba(126, 178, 26, .23); border-color: #6f9f17; }
+main.app .payment-destination-field small { color: #647381; font-size: 12px; line-height: 1.4; }
+main.app .payment-destination-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+main.app .payment-destination-config form > button {
+  min-height: 52px;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #6b9f11, #89bb26);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 850;
+  box-shadow: 0 8px 18px rgba(93, 142, 15, .17);
+  cursor: pointer;
+}
+main.app .payment-destination-config form > button:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+main.app .payment-destination-active { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 20px 28px 0; padding: 14px 16px; border-radius: 12px; background: #f0f8e4; color: #285515; font-size: 13px; }
+main.app .payment-destination-active strong { font-size: 15px; overflow-wrap: anywhere; }
+main.app .payment-destination-active small { font-size: 12px; }
+main.app .payment-destination-message { margin: 14px 28px 0; padding: 12px 15px; border-radius: 10px; background: #fff7e9; color: #603d13; font-size: 13px; }
+main.app .payment-destination-pending { display: flex; gap: 12px; align-items: flex-start; width: min(100%, 940px); margin: 0 auto; padding: 16px 19px; border: 1px solid #dce6d0; border-radius: 14px; background: #f4f8ed; color: #324339; box-sizing: border-box; }
+main.app .payment-destination-pending strong { display: block; font-size: 14px; }
+main.app .payment-destination-pending p { margin: 3px 0 0; font-size: 13px; line-height: 1.5; }
+@media(max-width: 640px) {
+  main.app .payment-destination-hero { padding: 20px; gap: 12px; }
+  main.app .payment-destination-icon { width: 48px; height: 48px; flex-basis: 48px; font-size: 23px; }
+  main.app .payment-destination-hero h2 { font-size: 28px; }
+  main.app .payment-destination-hero p { font-size: 13px; }
+  main.app .payment-destination-intro { margin: 18px 18px 0; font-size: 13px; }
+  main.app .payment-destination-config form { margin: 18px 18px 0; }
+  main.app .payment-destination-dates { grid-template-columns: 1fr; }
+  main.app .payment-destination-active, main.app .payment-destination-message { margin-left: 18px; margin-right: 18px; }
+}

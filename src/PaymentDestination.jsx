@@ -68,21 +68,23 @@ export function PaymentDestinationGate({ children, admin = false }) {
   if (loading) return <section className="card" role="status">Consultando la cuenta de pagos…</section>;
   if (error) return <section className="card" role="alert">{error}</section>;
   return <>
-    {admin && isSuperAdmin && <section className="card payment-destination-config">
-      <h2>Cuenta de destino de los pagos</h2>
-      <p>Ingresá el alias a donde se dirigirá el dinero. Verificá el titular en tu banco antes de guardarlo.</p>
+    {admin && isSuperAdmin && <section className="card payment-destination-config" aria-labelledby="jnn-payment-title">
+      <div className="payment-destination-hero">
+        <span className="payment-destination-icon" aria-hidden="true">💳</span>
+        <div><span className="payment-destination-eyebrow">CONFIGURACIÓN DEL CLUB</span><h2 id="jnn-payment-title">Pagos</h2><p>Definí la cuenta receptora y los meses que se van a cobrar.</p></div>
+      </div>
+      <div className="payment-destination-intro">Ingresá el alias oficial y elegí el primer y el último mes del período. Antes de guardar, comprobá en tu banco a nombre de quién figura el alias.</div>
       <form onSubmit={save}>
-        <label htmlFor="jnn-payment-alias">Alias de la cuenta receptora</label>
-        <input id="jnn-payment-alias" value={alias} onChange={e => setAlias(e.target.value)} autoComplete="off" required placeholder="Ingresá el alias" />
-        <label htmlFor="jnn-payment-start">Cobrar desde (día 1 del mes)</label>
-        <input id="jnn-payment-start" type="date" value={startsOn} onChange={e => setStartsOn(e.target.value)} required />
-        <label htmlFor="jnn-payment-end">Cobrar hasta (último día del mes)</label>
-        <input id="jnn-payment-end" type="date" value={endsOn} onChange={e => setEndsOn(e.target.value)} required />
+        <div className="payment-destination-field"><label htmlFor="jnn-payment-alias">Alias de la cuenta receptora</label><input id="jnn-payment-alias" value={alias} onChange={e => setAlias(e.target.value)} autoComplete="off" required placeholder="Ej.: junin.voley" /><small>Este es el dato que verán las jugadoras para transferir.</small></div>
+        <div className="payment-destination-dates">
+          <div className="payment-destination-field"><label htmlFor="jnn-payment-start">Cobrar desde</label><input id="jnn-payment-start" type="date" value={startsOn} onChange={e => setStartsOn(e.target.value)} required /><small>Elegí el día 1 del primer mes.</small></div>
+          <div className="payment-destination-field"><label htmlFor="jnn-payment-end">Cobrar hasta</label><input id="jnn-payment-end" type="date" value={endsOn} onChange={e => setEndsOn(e.target.value)} required /><small>Elegí el último día del último mes.</small></div>
+        </div>
         <button type="submit" disabled={saving || (alias.trim().toLowerCase() === destination?.alias && startsOn === destination?.starts_on && endsOn === destination?.ends_on)}>{saving ? 'Guardando…' : 'Guardar configuración de pagos'}</button>
       </form>
-      {destination?.alias && <p>Alias activo: <strong>{destination.alias}</strong>{destination.starts_on && destination.ends_on && ` · Del ${destination.starts_on} al ${destination.ends_on}`}</p>}
-      {message && <p role="status">{message}</p>}
+      {destination?.alias && <div className="payment-destination-active"><span>✓ Configuración actual</span><strong>{destination.alias}</strong>{destination.starts_on && destination.ends_on && <small>Del {destination.starts_on} al {destination.ends_on}</small>}</div>}
+      {message && <p className="payment-destination-message" role="status">{message}</p>}
     </section>}
-    {destination?.alias && destination.starts_on && destination.ends_on ? children(destination) : <section className="card" role="status">Los pagos se habilitarán cuando el administrador general ingrese el alias y el período de cobro.</section>}
+    {destination?.alias && destination.starts_on && destination.ends_on ? children(destination) : <section className="payment-destination-pending" role="status"><span aria-hidden="true">ℹ️</span><div><strong>Pagos aún no habilitados</strong><p>Completá el alias y las fechas para activar el panel de cuotas, comprobantes y resúmenes.</p></div></section>}
   </>;
 }

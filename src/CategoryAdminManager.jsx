@@ -90,8 +90,12 @@ export default function CategoryAdminManager() {
   }, [host])
 
   const sorted = useMemo(() => [...categories].sort((a, b) => {
-    const genderOrder = String(a.gender).localeCompare(String(b.gender))
-    return genderOrder || String(a.name).localeCompare(String(b.name), 'es')
+    const group = item => {
+      const match = /^sub\s*(12|14|16|18)\s*([ab])$/i.exec(String(item.name).trim())
+      return match ? [match[2].toUpperCase() === 'A' ? 0 : 1, Number(match[1])] : [2, 0]
+    }
+    const first = group(a), second = group(b)
+    return first[0] - second[0] || first[1] - second[1] || String(a.name).localeCompare(String(b.name), 'es')
   }), [categories])
 
   function beginEdit(category) {
@@ -218,7 +222,7 @@ export default function CategoryAdminManager() {
       {message ? <div className="mgsm-category-manager-message">{message}</div> : null}
       <div className="mgsm-category-manager">
         <div className="mgsm-category-manager-head">
-          <h3>Administrar categorías</h3>
+          <h3>Categorías femeninas · editables</h3>
           <button type="button" onClick={loadCategories}>↻ Actualizar</button>
         </div>
 
