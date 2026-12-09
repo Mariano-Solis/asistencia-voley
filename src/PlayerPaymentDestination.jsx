@@ -1,15 +1,11 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { usePaymentDestination } from "./PaymentDestination";
 
-const OFFICIAL_PAYMENT = {
-  alias: "",
-  cvu: "",
-  holder: "",
-  provider: "Mercado Pago",
-};
+
 
 export default function PlayerPaymentDestination() {
-  if (!import.meta.env.VITE_JNN_PAYMENT_CVU) return null;
+  const { destination } = usePaymentDestination();
   const [host, setHost] = useState(null);
   const [copied, setCopied] = useState("");
 
@@ -65,7 +61,7 @@ export default function PlayerPaymentDestination() {
     window.setTimeout(() => setCopied(""), 1800);
   }
 
-  if (!host) return null;
+  if (!host || !destination) return null;
 
   return createPortal(
     <section className="player-payment-destination" aria-label="Cuenta oficial para transferencias">
@@ -80,29 +76,16 @@ export default function PlayerPaymentDestination() {
       <div className="player-payment-destination-grid">
         <div className="player-payment-destination-item player-payment-destination-alias">
           <span>Alias</span>
-          <strong>{OFFICIAL_PAYMENT.alias}</strong>
-          <button type="button" onClick={() => copyValue(OFFICIAL_PAYMENT.alias, "alias")}>
+          <strong>{destination}</strong>
+          <button type="button" onClick={() => copyValue(destination, "alias")}>
             {copied === "alias" ? "✓ Alias copiado" : "📋 Copiar alias"}
           </button>
         </div>
 
-        <div className="player-payment-destination-item">
-          <span>CVU</span>
-          <strong>{OFFICIAL_PAYMENT.cvu}</strong>
-          <button type="button" onClick={() => copyValue(OFFICIAL_PAYMENT.cvu, "cvu")}>
-            {copied === "cvu" ? "✓ CVU copiado" : "📋 Copiar CVU"}
-          </button>
-        </div>
-
-        <div className="player-payment-destination-item">
-          <span>Titular</span>
-          <strong>{OFFICIAL_PAYMENT.holder}</strong>
-          <small>{OFFICIAL_PAYMENT.provider}</small>
-        </div>
       </div>
 
       <div className="player-payment-destination-warning">
-        <b>IMPORTANTE:</b> el comprobante sólo será aprobado si la transferencia fue enviada a esta cuenta y corresponde al mes en curso. Si el sistema gratuito no puede verificarlo automáticamente, quedará pendiente de revisión del Super Administrador.
+        <b>IMPORTANTE:</b> verificá el titular de la cuenta en tu banco antes de transferir. El comprobante quedará pendiente de revisión hasta que el administrador confirme el pago.
       </div>
     </section>,
     host,

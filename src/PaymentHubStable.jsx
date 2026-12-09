@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { supabase } from "./supabase";
+import { PaymentDestinationGate } from "./PaymentDestination";
 import { exportInstitutionalPaymentsWorkbook } from "./xlsxCategoryExport";
 
 const BUCKET = "payment-receipts";
@@ -8,12 +9,7 @@ const PAYMENT_START_PERIOD = "2026-10-01";
 const FEES = [10000, 15000, 20000];
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "application/pdf"]);
-const OFFICIAL_PAYMENT = {
-  alias: "",
-  cvu: "",
-  holder: "",
-  provider: "Mercado Pago",
-};
+
 
 function mendozaDateParts() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -140,16 +136,14 @@ async function openReceipt(path, setMessage) {
   }
 }
 
-function OfficialAccount({ onCopy }) {
+function OfficialAccount({ onCopy, destination }) {
   return (
     <section className="stable-pay-account">
       <span className="stable-pay-eyebrow">CUENTA OFICIAL DE PAGO</span>
-      <strong className="stable-pay-alias">{OFFICIAL_PAYMENT.alias}</strong>
-      <button type="button" onClick={() => onCopy(OFFICIAL_PAYMENT.alias)}>📋 Copiar Alias</button>
+      <strong className="stable-pay-alias">{destination.alias}</strong>
+      <button type="button" onClick={() => onCopy(destination.alias)}>📋 Copiar Alias</button>
       <div className="stable-pay-account-detail">
-        <span>{OFFICIAL_PAYMENT.provider}</span>
-        <span>{OFFICIAL_PAYMENT.holder}</span>
-        <span>CVU {OFFICIAL_PAYMENT.cvu}</span>
+
       </div>
       <small>Transferí Únicamente A Esta Cuenta.</small>
     </section>
@@ -293,8 +287,7 @@ function buildPlayerPaymentStats(payments = [], maxPeriod, monthlyFee = 0) {
   return buildPaymentStats(pseudoPlayers, pseudoPayments);
 }
 
-export function PlayerPaymentPanel({ player, onClose, embedded = false }) {
-  if (!import.meta.env.VITE_JNN_PAYMENT_CVU) return <section role="status" className="card">Pagos: cuenta de Junín pendiente de configurar.</section>;
+export function PlayerPaymentPanelInner({ player, onClose, embedded = false, destination }) {
   const inputRef = useRef(null);
   const refreshInFlightRef = useRef(false);
   const [payments, setPayments] = useState([]);
@@ -395,7 +388,7 @@ export function PlayerPaymentPanel({ player, onClose, embedded = false }) {
       }
 
       if (data?.status === "manual_review") {
-        setMessage("⚠ Comprobante Cargado. No Pudo Verificarse Automáticamente y Será Revisado Por El Super Administrador.");
+        setMessage("⚠ Comprobante Cargado. Será Revisado Por El Administrador.");
         await load(false, false);
         return;
       }
@@ -438,7 +431,7 @@ export function PlayerPaymentPanel({ player, onClose, embedded = false }) {
           <h3>Pagos A Partir De Octubre</h3>
           <p>Durante Septiembre Estamos Creando y Aprobando Cuentas. La Carga De Pagos Se Habilita El 25 De Septiembre Para Abonar Octubre.</p>
         </section> : <>
-        <OfficialAccount onCopy={copyAlias} />
+        <OfficialAccount onCopy={copyAlias} destination={destination} />
 
         <PaymentAnalytics
           stats={personalAnalytics}
@@ -452,7 +445,7 @@ export function PlayerPaymentPanel({ player, onClose, embedded = false }) {
           <b className={`stable-pay-state ${currentState.cls}`}>{currentState.label}</b>
         </section>
 
-        <p className="stable-pay-help">La Validación Automática Comprueba La Fecha Real De La Transferencia y El CVU Oficial De Destino. Para Cada Cuota Se Admite Desde El Día 25 Del Mes Anterior Hasta El Último Día Del Mes Pagado. Fecha Válida + CVU Oficial = Aprobado Automáticamente. CVU De Destino Incorrecto = Rechazado Automáticamente. Si El CVU Es Correcto Pero La Fecha Está Fuera De La Ventana, Queda Pendiente De Revisión Manual.</p>
+        <p className="stable-pay-help">El comprobante se revisa antes de aprobar el pago. Verificá que el alias del destinatario coincida con el alias oficial mostrado arriba.</p>
 
         {current?.validation_reason && current.validation_status !== "validated" && (
           <div className="stable-pay-note">{current.validation_reason}</div>
@@ -482,8 +475,7 @@ export function PlayerPaymentPanel({ player, onClose, embedded = false }) {
 }
 
 
-export function SuperAdminReceiptUpload({ player, onClose, onUploaded }) {
-  if (!import.meta.env.VITE_JNN_PAYMENT_CVU) return <section role="status" className="card">Pagos: cuenta de Junín pendiente de configurar.</section>;
+export function SuperAdminReceiptUploadInner({ player, onClose, onUploaded }) {
   const inputRef = useRef(null);
   const refreshInFlightRef = useRef(false);
   const [payments, setPayments] = useState([]);
@@ -601,7 +593,7 @@ export function SuperAdminReceiptUpload({ player, onClose, onUploaded }) {
             <b className={`stable-pay-state ${currentState.cls}`}>{currentState.label}</b>
           </div>
 
-          <p>Usá Esta Opción Cuando El Jugador@ Te Envíe Su Comprobante y Necesites Cargarlo En Su Perfil. Se Aplicará La Misma Validación Automática Que En La Carga Del Jugador@.</p>
+          <p>Usá Esta Opción Cuando El Jugador@ Te Envíe Su Comprobante y Necesites Cargarlo En Su Perfil. El comprobante quedará pendiente de revisión manual.</p>
 
           {current?.validation_reason && current.validation_status !== "validated" && (
             <div className="stable-pay-note">{current.validation_reason}</div>
@@ -635,8 +627,7 @@ export function SuperAdminReceiptUpload({ player, onClose, onUploaded }) {
   );
 }
 
-export function AdminPaymentPanel({ role, userId, canApprovePayments = role === "super_admin", onClose, embedded = false }) {
-  if (!import.meta.env.VITE_JNN_PAYMENT_CVU) return <section role="status" className="card">Pagos: cuenta de Junín pendiente de configurar.</section>;
+export function AdminPaymentPanelInner({ role, userId, canApprovePayments = role === "super_admin", onClose, embedded = false }) {
   const maxEligiblePeriod = maxEligiblePaymentPeriod();
   const paymentPeriods = availablePaymentPeriods(maxEligiblePeriod);
   const defaultPeriod = (() => {
@@ -857,6 +848,7 @@ export function AdminPaymentPanel({ role, userId, canApprovePayments = role === 
 
   async function reviewPayment(paymentId, decision) {
     if (!canApprovePayments) return;
+    if (decision === "validated" && !window.confirm("¿Verificaste en la cuenta receptora que el dinero se acreditó y que el alias del comprobante coincide con el oficial?")) return;
     setReviewing(paymentId);
     setMessage("");
     const { data, error } = await supabase.functions.invoke("review-payment-receipt", {
@@ -868,32 +860,6 @@ export function AdminPaymentPanel({ role, userId, canApprovePayments = role === 
       await load(false, false);
     }
     setReviewing("");
-  }
-
-  async function approveAllReceipts() {
-    if (!canApprovePayments || bulkReviewing || unvalidatedReceiptsCount === 0) return;
-    const label = periodLabel(period);
-    const confirmed = window.confirm(`Vas A Aprobar Todos Los Comprobantes Cargados De ${label}. ¿Querés Continuar?`);
-    if (!confirmed) return;
-
-    setBulkReviewing(true);
-    setMessage("");
-    try {
-      const { data, error } = await supabase.functions.invoke("review-payment-receipt", {
-        body: { action: "bulk_validate", period_month: period },
-      });
-      if (error || !data?.ok) {
-        setMessage("No Se Pudieron Aprobar Todos Los Comprobantes.");
-      } else {
-        const count = Number(data.updated_count || 0);
-        setMessage(count > 0
-          ? `✓ Se aprobaron ${count} comprobante${count === 1 ? "" : "s"} de ${label}.`
-          : `✓ Todos Los Comprobantes De ${label} Ya Estaban Aprobados.`);
-        await load(false, false);
-      }
-    } finally {
-      setBulkReviewing(false);
-    }
   }
 
   async function revokePayment(paymentId, playerName) {
@@ -1025,9 +991,7 @@ export function AdminPaymentPanel({ role, userId, canApprovePayments = role === 
               <strong>Acciones Del Período · {periodLabel(period)}</strong>
               <small>{receiptsCount} comprobante{receiptsCount === 1 ? "" : "s"} cargado{receiptsCount === 1 ? "" : "s"} · {unvalidatedReceiptsCount} sin aprobar</small>
             </div>
-            <button type="button" className="approve-all" disabled={bulkReviewing || unvalidatedReceiptsCount === 0} onClick={approveAllReceipts}>
-              {bulkReviewing ? "⏳ Aprobando..." : `✓ Aprobar Todos Los Comprobantes De ${periodLabel(period)}`}
-            </button>
+
           </div>
         )}
 
@@ -1043,7 +1007,7 @@ export function AdminPaymentPanel({ role, userId, canApprovePayments = role === 
                   <b>{player.full_name}</b>
                   <small>{paymentPlayerIdentityLabel(player, categories)}</small>
                   {payment?.detected_payment_date && <small>Fecha De Transferencia Detectada: {new Date(`${payment.detected_payment_date}T12:00:00`).toLocaleDateString("es-AR")}</small>}
-                  {payment?.destination_verified && <small>Destino: ✓ CVU Oficial Verificado</small>}
+                  {payment?.destination_verified && <small>Destino: ✓ Cuenta Oficial Verificada</small>}
                   {payment?.validation_reason && <small>{payment.validation_reason}</small>}
                 </div>
                 <div className="stable-pay-fee">
@@ -1071,8 +1035,7 @@ export function AdminPaymentPanel({ role, userId, canApprovePayments = role === 
   );
 }
 
-export default function PaymentHubStable() {
-  if (!import.meta.env.VITE_JNN_PAYMENT_CVU) return <section role="status" className="card">Pagos: cuenta de Junín pendiente de configurar.</section>;
+function PaymentHubStableInner({ destination }) {
   const [identity, setIdentity] = useState({ role: "", player: null, userId: "" });
   const [mode, setMode] = useState(() => localStorage.getItem("voley_access_mode") || "");
   const [open, setOpen] = useState(false);
@@ -1149,7 +1112,7 @@ export default function PaymentHubStable() {
 
   async function copyAlias() {
     try {
-      await navigator.clipboard.writeText(OFFICIAL_PAYMENT.alias);
+      await navigator.clipboard.writeText(destination.alias);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
@@ -1161,7 +1124,7 @@ export default function PaymentHubStable() {
 
   const playerBanner = playerMode && !!maxEligiblePaymentPeriod() && !open ? (
     <aside className="stable-pay-player-banner">
-      <div><span>💳 CUOTA · {periodLabel(currentPeriod())}</span><strong>{OFFICIAL_PAYMENT.alias}</strong></div>
+      <div><span>💳 CUOTA · {periodLabel(currentPeriod())}</span><strong>{destination.alias}</strong></div>
       <button type="button" onClick={copyAlias}>{copied ? "✓ Copiado" : "📋 Copiar Alias"}</button>
       <button type="button" className="primary" onClick={() => setOpen(true)}>Ver Pagos</button>
     </aside>
@@ -1175,8 +1138,20 @@ export default function PaymentHubStable() {
         <button type="button" className="stable-pay-admin-launcher" onClick={() => setOpen(true)}>💳 <span>Pagos</span></button>
       )}
 
-      {open && playerMode && identity.player && <PlayerPaymentPanel player={identity.player} onClose={() => setOpen(false)} />}
-      {open && adminMode && <AdminPaymentPanel role={identity.role} userId={identity.userId} onClose={() => setOpen(false)} />}
+      {open && playerMode && identity.player && <PlayerPaymentPanelInner player={identity.player} destination={destination} onClose={() => setOpen(false)} />}
+      {open && adminMode && <AdminPaymentPanelInner role={identity.role} userId={identity.userId} onClose={() => setOpen(false)} />}
     </>
   );
+}
+export function PlayerPaymentPanel(props) {
+  return <PaymentDestinationGate>{destination => <PlayerPaymentPanelInner {...props} destination={destination} />}</PaymentDestinationGate>;
+}
+export function SuperAdminReceiptUpload(props) {
+  return <PaymentDestinationGate admin>{() => <SuperAdminReceiptUploadInner {...props} />}</PaymentDestinationGate>;
+}
+export function AdminPaymentPanel(props) {
+  return <PaymentDestinationGate admin>{() => <AdminPaymentPanelInner {...props} />}</PaymentDestinationGate>;
+}
+export default function PaymentHubStable() {
+  return <PaymentDestinationGate>{destination => <PaymentHubStableInner destination={destination} />}</PaymentDestinationGate>;
 }

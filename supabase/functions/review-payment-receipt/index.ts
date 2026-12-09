@@ -50,32 +50,10 @@ Deno.serve(async (req: Request) => {
     const action = String(payload?.action || "single");
     const now = new Date().toISOString();
 
-    if (action === "bulk_validate") {
-      const periodMonth = String(payload?.period_month || "");
-      if (!/^\d{4}-\d{2}-01$/.test(periodMonth)) {
-        return reply(400, { error: "Período inválido." });
-      }
+    if (action === "bulk_validate") return reply(403, { error: "Revisá y aprobá cada comprobante individualmente." });
 
-      const note = `Aprobado En Bloque Por ${reviewerLabel} Después De Revisar Los Comprobantes Del Período.`;
-      const { data: payments, error } = await admin
-        .from("monthly_payments")
-        .update({
-          validation_status: "validated",
-          validation_reason: note,
-          validated_at: now,
-          updated_at: now,
-          destination_verified: true,
-          detected_provider: "Revisión manual",
-          validation_confidence: null,
-        })
-        .eq("period_month", periodMonth)
-        .not("receipt_path", "is", null)
-        .in("validation_status", ["pending_validation", "manual_review"])
-        .select("id,player_id,validation_status");
-
-      if (error) return reply(500, { error: "No se pudieron aprobar los comprobantes del período." });
-      return reply(200, { ok: true, action, updated_count: payments?.length || 0, payments: payments || [] });
-    }
+    const { data: destination } = await admin.from("payment_destination").select("alias").eq("id", 1).maybeSingle();
+    if (!destination?.alias) return reply(503, { error: "Configurá el alias oficial antes de revisar pagos." });
 
     const paymentId = String(payload?.payment_id || "");
     if (!paymentId) return reply(400, { error: "Comprobante inválido." });
@@ -109,7 +87,7 @@ Deno.serve(async (req: Request) => {
 
     const approved = decision === "validated";
     const note = approved
-      ? `Aprobado Manualmente Por ${reviewerLabel} Después De Revisar El Comprobante.`
+      ? `Aprobado Manualmente Por ${reviewerLabel} Después De Verificar La Acreditación y El Alias Oficial.`
       : `Rechazado Manualmente Por ${reviewerLabel} Después De Revisar El Comprobante.`;
 
     const { data: payment, error } = await admin
@@ -119,7 +97,7 @@ Deno.serve(async (req: Request) => {
         validation_reason: note,
         validated_at: approved ? now : null,
         updated_at: now,
-        destination_verified: approved,
+        destination_verified: false,
         detected_provider: "Revisión manual",
         validation_confidence: null,
       })

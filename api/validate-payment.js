@@ -267,66 +267,7 @@ function analyzeOcr(text, confidence, period) {
 }
 
 export default async function handler(req, res) {
-  if (!process.env.JNN_PAYMENT_CVU || !SUPABASE_URL) return json(res, 503, { error: "Los pagos de Junín todavía no están configurados." });
-  if (req.method !== "POST") return json(res, 405, { error: "Método no permitido." });
-
-  try {
-    const authorization = req.headers.authorization || "";
-    const anonKey = req.headers["x-supabase-anon-key"] || "";
-    if (!authorization.startsWith("Bearer ") || !anonKey) return json(res, 401, { error: "Sesión requerida." });
-
-    const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-      headers: { Authorization: authorization, apikey: String(anonKey) },
-    });
-    if (!userResponse.ok) return json(res, 401, { error: "Sesión inválida o vencida." });
-
-    const body = req.body || {};
-    const signedUrl = String(body.signed_url || "");
-    const mimeType = String(body.mime_type || "");
-    const period = String(body.period || "");
-
-    if (!/^\d{4}-\d{2}$/.test(period)) return json(res, 400, { error: "Período inválido." });
-    if (!ALLOWED_TYPES.has(mimeType)) return json(res, 400, { error: "Tipo de archivo no permitido para lectura automática." });
-
-    let parsedUrl;
-    try {
-      parsedUrl = new URL(signedUrl);
-    } catch {
-      return json(res, 400, { error: "URL de archivo inválida." });
-    }
-
-    if (parsedUrl.origin !== SUPABASE_URL || !parsedUrl.pathname.includes("/storage/v1/object/sign/payment-receipts/")) {
-      return json(res, 400, { error: "El archivo no pertenece al almacenamiento privado de comprobantes." });
-    }
-
-    const fileResponse = await fetch(signedUrl, { cache: "no-store" });
-    if (!fileResponse.ok) return json(res, 400, { error: "No se pudo leer el comprobante temporal." });
-
-    const fileBuffer = Buffer.from(await fileResponse.arrayBuffer());
-    if (!fileBuffer.length || fileBuffer.length > MAX_FILE_SIZE) return json(res, 400, { error: "El archivo está vacío o supera los 10 MB." });
-
-    let worker;
-    try {
-      worker = await createWorker(engData.code, 1, {
-        langPath: engData.langPath,
-        gzip: engData.gzip,
-        cachePath: "/tmp/tesseract-cache",
-      });
-      const result = await worker.recognize(fileBuffer);
-      const text = result?.data?.text || "";
-      const confidenceRaw = Number(result?.data?.confidence);
-      const confidence = Number.isFinite(confidenceRaw) ? Math.max(0, Math.min(1, confidenceRaw / 100)) : null;
-      return json(res, 200, analyzeOcr(text, confidence, period));
-    } finally {
-      if (worker) await worker.terminate().catch(() => {});
-    }
-  } catch (error) {
-    console.error("Error en lectura automática de comprobantes", error);
-    return json(res, 200, {
-      status: "manual_review",
-      reason: "Comprobante cargado. La lectura automática no pudo completarse y será revisado por el Super Administrador.",
-      destination_verified: false,
-      confidence: null,
-    });
-  }
+  // Junín only stores an alias. A CVU-specific OCR approval must never run
+  // without a verified CVU for this institution.
+  return json(res, 503, { error: "La validación automática requiere verificar primero la cuenta receptora; el comprobante se revisa manualmente." });
 }
