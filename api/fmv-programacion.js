@@ -2,26 +2,26 @@ const SOURCE_URL="https://programacionvoley.jimdofree.com/programacion/";
 const COURTRACK_BASE="https://api.courtrack.com/api/torneo";
 
 const SCHEDULE_TABLES=[
-  {permissionKey:"male:level1:mayores",categoryLabel:"Primera Masculino",tournamentId:893,stageId:3636,teams:["MSM"]},
-  {permissionKey:"male:level1:sub18",categoryLabel:"Sub 18 Masculino",tournamentId:894,stageId:3637,teams:["MSM"]},
-  {permissionKey:"male:level1:sub16",categoryLabel:"Sub 16 Masculino",tournamentId:895,stageId:3638,teams:["MSM"]},
-  {permissionKey:"male:level1:sub14",categoryLabel:"Sub 14 Masculino",tournamentId:896,stageId:3639,teams:["MSM"]},
-  {permissionKey:"female:level1:mayores",categoryLabel:"Primera Femenino",tournamentId:901,stageId:3644,teams:["MSM"]},
-  {permissionKey:"female:level1:sub18",categoryLabel:"Sub 18 Femenino",tournamentId:900,stageId:3643,teams:["MSM"]},
-  {permissionKey:"female:level1:sub16",categoryLabel:"Sub 16 Femenino",tournamentId:899,stageId:3642,teams:["MSM"]},
-  {permissionKey:"female:level1:sub14",categoryLabel:"Sub 14 Femenino",tournamentId:898,stageId:3641,teams:["MSM"]},
-  {permissionKey:"female:level1:sub12",categoryLabel:"Sub 12 Femenino",tournamentId:897,stageId:3640,teams:["MSM"]},
+  {permissionKey:"male:level1:mayores",categoryLabel:"Primera Masculino",tournamentId:893,stageId:3636,teams:["JNN"]},
+  {permissionKey:"male:level1:sub18",categoryLabel:"Sub 18 Masculino",tournamentId:894,stageId:3637,teams:["JNN"]},
+  {permissionKey:"male:level1:sub16",categoryLabel:"Sub 16 Masculino",tournamentId:895,stageId:3638,teams:["JNN"]},
+  {permissionKey:"male:level1:sub14",categoryLabel:"Sub 14 Masculino",tournamentId:896,stageId:3639,teams:["JNN"]},
+  {permissionKey:"female:level1:mayores",categoryLabel:"Primera Femenino",tournamentId:901,stageId:3644,teams:["JNN"]},
+  {permissionKey:"female:level1:sub18",categoryLabel:"Sub 18 Femenino",tournamentId:900,stageId:3643,teams:["JNN"]},
+  {permissionKey:"female:level1:sub16",categoryLabel:"Sub 16 Femenino",tournamentId:899,stageId:3642,teams:["JNN"]},
+  {permissionKey:"female:level1:sub14",categoryLabel:"Sub 14 Femenino",tournamentId:898,stageId:3641,teams:["JNN"]},
+  {permissionKey:"female:level1:sub12",categoryLabel:"Sub 12 Femenino",tournamentId:897,stageId:3640,teams:["JNN"]},
   {permissionKey:"female:level3:sub14a",categoryLabel:"Sub 14 Femenino · Nivel 3 · Zona A",tournamentId:913,stageId:3691,teams:[]},
-  {permissionKey:"female:level3:sub14b",categoryLabel:"Sub 14 Femenino · Nivel 3 · Zona B",tournamentId:913,stageId:3692,teams:["MSM B"]},
-  {permissionKey:"female:level3:sub12",categoryLabel:"Sub 12 Femenino · Nivel 3",tournamentId:915,stageId:3694,teams:["MSM B"]},
-  {permissionKey:"female:master:master_a",categoryLabel:"Master A",tournamentId:886,stageId:3626,teams:["MSM"]},
-  {permissionKey:"female:master:master_c",categoryLabel:"Master C",tournamentId:888,stageId:3628,teams:["MSM B"]},
+  {permissionKey:"female:level3:sub14b",categoryLabel:"Sub 14 Femenino · Nivel 3 · Zona B",tournamentId:913,stageId:3692,teams:["JNN B"]},
+  {permissionKey:"female:level3:sub12",categoryLabel:"Sub 12 Femenino · Nivel 3",tournamentId:915,stageId:3694,teams:["JNN B"]},
+  {permissionKey:"female:master:master_a",categoryLabel:"Master A",tournamentId:886,stageId:3626,teams:["JNN"]},
+  {permissionKey:"female:master:master_c",categoryLabel:"Master C",tournamentId:888,stageId:3628,teams:["JNN B"]},
 ];
 
 function decode(v=""){return String(v).replace(/&nbsp;/gi," ").replace(/&quot;/gi,'"').replace(/&ordm;/gi,"º").replace(/&amp;/gi,"&").replace(/&#39;/gi,"'").replace(/&aacute;/gi,"á").replace(/&eacute;/gi,"é").replace(/&iacute;/gi,"í").replace(/&oacute;/gi,"ó").replace(/&uacute;/gi,"ú").replace(/&ntilde;/gi,"ñ")}
 function clean(v=""){return decode(String(v).replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g," ")).replace(/\s+/g," ").trim()}
 function norm(v=""){return clean(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/\s+/g," ").trim()}
-function isMsm(v){const x=norm(v);return x==="MSM"||x==="MSM B"}
+function isJnn(v){const x=norm(v);return x==="JNN"||x==="JNN B"}
 function send(res,status,body,cache=false){res.status(status);res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control",cache?"public, s-maxage=45, stale-while-revalidate=120":"no-store");return res.end(JSON.stringify(body))}
 
 function pageDate(value){
@@ -82,7 +82,7 @@ function parseConfirmedRound(segment,description=""){
     const row=rm[0],cells=[...row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(x=>clean(x[1]));
     if(cells.length<5)continue;
     const[date,time,local,visitor,place]=cells,d=pageDate(date);if(d)allDates.push(d);
-    if(!isMsm(local)&&!isMsm(visitor))continue;
+    if(!isJnn(local)&&!isJnn(visitor))continue;
     let meta=inferMeta(segment.slice(Math.max(0,rm.index-90000),rm.index));
     if(desc){const needle=norm(`${date} ${time} ${local} ${visitor} ${place}`),di=needle?desc.indexOf(needle):-1;if(di>=0)meta=inferMeta(desc.slice(Math.max(0,di-60000),di))}
     if(!meta)continue;

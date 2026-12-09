@@ -4,7 +4,7 @@ import {projectStandings,searchScenarios,positionObjective,VOLLEY_RESULTS} from 
 const normalize=value=>String(value||"").trim().toUpperCase();
 async function getFixtures(){
   if(Capacitor.isNativePlatform()){
-    const response=await CapacitorHttp.get({url:"https://www.voleysanmartin.com.ar/api/fmv-programacion",headers:{Accept:"application/json"}});
+    const response=await CapacitorHttp.get({url:"/api/fmv-programacion",headers:{Accept:"application/json"}});
     if(response.status<200||response.status>=300)throw Error("No se pudo consultar la programación");
     const payload=typeof response.data==="string"?JSON.parse(response.data):response.data;
     if(payload?.error)throw Error(payload.message||"Error de programación");

@@ -44,10 +44,10 @@
 .mgsm-turnstile-retry {
   width: 100%;
   min-height: 44px;
-  border: 1px solid #b5121b;
+  border: 1px solid #75a71b;
   border-radius: 12px;
   background: #fff;
-  color: #b5121b;
+  color: #75a71b;
   font: 800 14px/1.2 system-ui, sans-serif;
   cursor: pointer;
 }

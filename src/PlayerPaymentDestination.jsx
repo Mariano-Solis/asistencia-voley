@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 const OFFICIAL_PAYMENT = {
-  alias: "comision.voley.mgsm",
-  cvu: "0000003100057442515764",
-  holder: "Pablo Javier Iglesias",
+  alias: "",
+  cvu: "",
+  holder: "",
   provider: "Mercado Pago",
 };
 
 export default function PlayerPaymentDestination() {
+  if (!import.meta.env.VITE_JNN_PAYMENT_CVU) return null;
   const [host, setHost] = useState(null);
   const [copied, setCopied] = useState("");
 

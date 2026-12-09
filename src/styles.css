@@ -6,8 +6,8 @@
   background:#f4f4f4;
   font-synthesis:none;
   text-rendering:optimizeLegibility;
-  --mgsm-red:#c51f28;
-  --mgsm-red-dark:#9f1119;
+  --mgsm-red:#86b629;
+  --mgsm-red-dark:#527c12;
   --mgsm-red-soft:#fff1f2;
   --mgsm-black:#161616;
   --line:#e7e7e7;
@@ -25,7 +25,7 @@ input,select{width:100%;border:1px solid #d8d8d8;background:#fff;border-radius:1
 input:focus,select:focus{border-color:var(--mgsm-red);box-shadow:0 0 0 3px rgba(197,31,40,.1)}
 
 /* =========================================================
-   APP SHELL · MGSM VOLEY MENDOZA
+   APP SHELL · JNN VOLEY MENDOZA
 ========================================================= */
 .app,.player-app{min-height:100vh;background:#f5f5f5}
 .app{display:grid;grid-template-columns:255px minmax(0,1fr);grid-template-rows:88px minmax(0,1fr) auto;overflow-x:hidden}
@@ -34,7 +34,7 @@ input:focus,select:focus{border-color:var(--mgsm-red);box-shadow:0 0 0 3px rgba(
   grid-column:2;
   grid-row:1;
   min-height:88px;
-  background:linear-gradient(115deg,#a90f17 0%,#c51f28 52%,#8f0d14 100%);
+  background:linear-gradient(115deg,#638e16 0%,#86b629 52%,#0e2348 100%);
   color:#fff;
   display:flex;
   align-items:center;
@@ -55,7 +55,7 @@ input:focus,select:focus{border-color:var(--mgsm-red);box-shadow:0 0 0 3px rgba(
 .top-user{display:flex;align-items:center;gap:12px;font-size:13px;position:relative;z-index:1;text-align:right}
 .top-user>div{display:flex;flex-direction:column;gap:3px}
 .top-user b{font-size:14px}.role{color:#ffe1e2;font-weight:700}
-.topbar button{background:#fff;color:#8f0d14;border-radius:9px;padding:9px 14px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.topbar button{background:#fff;color:#0e2348;border-radius:9px;padding:9px 14px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 
 /* Sidebar on desktop. The logo is injected here so the identity is always visible. */
 .app>nav{
@@ -82,10 +82,10 @@ input:focus,select:focus{border-color:var(--mgsm-red);box-shadow:0 0 0 3px rgba(
   height:118px;
   flex:0 0 118px;
   margin:0 auto 16px;
-  background:url('/Logo.jpg') center/contain no-repeat;
+  background:url('/jnn-logo.webp') center/contain no-repeat;
 }
 .app>nav:after{
-  content:"#VamosElPoli";
+  content:"#VamosJunín";
   order:20;
   margin:auto 0 0;
   padding:16px 5px 0;
@@ -120,7 +120,7 @@ input:focus,select:focus{border-color:var(--mgsm-red);box-shadow:0 0 0 3px rgba(
 .app>nav button.active:before{background:#fff}
 
 .content{grid-column:2;grid-row:2;position:relative;min-width:0;min-height:calc(100vh - 130px);overflow:hidden;background:#f6f6f6}
-.watermark{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.91),rgba(255,255,255,.91)),url('/Logo.jpg');background-repeat:no-repeat;background-position:center;background-size:min(600px,62vw);opacity:.2;pointer-events:none}
+.watermark{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.91),rgba(255,255,255,.91)),url('/jnn-logo.webp');background-repeat:no-repeat;background-position:center;background-size:min(600px,62vw);opacity:.2;pointer-events:none}
 .content-inner{position:relative;z-index:1;width:min(1360px,100%);margin:auto;padding:30px clamp(18px,3vw,38px) 46px}
 
 /* =========================================================
@@ -182,7 +182,7 @@ input:focus,select:focus{border-color:var(--mgsm-red);box-shadow:0 0 0 3px rgba(
 ========================================================= */
 .auth{min-height:100vh;display:grid;place-items:center;padding:22px;background:#f7f7f7;position:relative;overflow:hidden}
 .auth:before{content:"";position:absolute;inset:-25%;background:radial-gradient(circle at center,rgba(197,31,40,.14),transparent 52%)}
-.auth:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.92)),url('/Logo.jpg') center/520px no-repeat;opacity:.45;pointer-events:none}
+.auth:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.92)),url('/jnn-logo.webp') center/520px no-repeat;opacity:.45;pointer-events:none}
 .auth-bg-logo{display:none}
 .auth-card{position:relative;z-index:1;width:min(470px,100%);background:rgba(255,255,255,.98);border:1px solid #ddd;border-top:5px solid var(--mgsm-red);border-radius:18px;padding:30px;box-shadow:0 22px 65px rgba(0,0,0,.15)}
 .auth-card .brand{justify-content:center;margin-bottom:21px;text-align:center;flex-direction:column;gap:8px}.auth-card .brand img{width:128px;height:128px;border:0;box-shadow:none}.auth-card .brand strong{font-size:22px;color:#202020}.auth-card .brand span{color:var(--mgsm-red);font-size:11px}
@@ -697,10 +697,10 @@ main.app>.topbar .topbar-exit{
 .attendance-observation-toggle>b{font-size:11px;color:#667085}
 .attendance-observation-editor{padding:0 14px 14px;display:grid;gap:7px}
 .attendance-observation-editor textarea{width:100%;min-height:104px;resize:vertical;box-sizing:border-box;border:1px solid #d9dde2;border-radius:12px;background:#fbfcfd;padding:12px;font:inherit;line-height:1.45;color:#24272d}
-.attendance-observation-editor textarea:focus{outline:0;border-color:#b5121b;box-shadow:0 0 0 3px rgba(181,18,27,.08)}
+.attendance-observation-editor textarea:focus{outline:0;border-color:#75a71b;box-shadow:0 0 0 3px rgba(181,18,27,.08)}
 .attendance-observation-meta{display:flex;justify-content:space-between;gap:12px;color:#7a808b;font-size:10px}
-.history-observation{margin:12px 0;padding:14px 16px;display:grid;gap:6px;border-left:4px solid #b5121b}
-.history-observation>span{font-size:11px;font-weight:900;color:#b5121b;text-transform:uppercase;letter-spacing:.04em}
+.history-observation{margin:12px 0;padding:14px 16px;display:grid;gap:6px;border-left:4px solid #75a71b}
+.history-observation>span{font-size:11px;font-weight:900;color:#75a71b;text-transform:uppercase;letter-spacing:.04em}
 .history-observation p{margin:0;white-space:pre-wrap;color:#343a40;line-height:1.5;font-size:13px}
 @media(max-width:700px){
   .attendance-observation-toggle{grid-template-columns:1fr auto}

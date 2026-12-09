@@ -90,7 +90,7 @@ function RosterShare() {
     setMessage("");
     const { data, error } = await supabase.from("players").select("full_name,team").eq("active", true).eq("category_id", categoryId).order("full_name");
     if (error) return setMessage(error.message);
-    const text = [`Municipalidad de San Martín - VOLEY`, `#VamosElPoli`, "", `Plantilla · ${categoryLabel}`, "", ...(data || []).map((p, i) => `${i + 1}. ${p.full_name}${p.team ? ` · Equipo ${p.team}` : ""}`), "", `Total: ${(data || []).length} Jugador@s`].join("\n");
+    const text = [`Municipalidad de Junín - Voley`, `#VamosJunín`, "", `Plantilla · ${categoryLabel}`, "", ...(data || []).map((p, i) => `${i + 1}. ${p.full_name}${p.team ? ` · Equipo ${p.team}` : ""}`), "", `Total: ${(data || []).length} Jugador@s`].join("\n");
     try {
       if (navigator.share) await navigator.share({ title: `Plantilla · ${categoryLabel}`, text });
       else { await navigator.clipboard.writeText(text); setMessage("✓ Plantilla copiada al portapapeles."); }

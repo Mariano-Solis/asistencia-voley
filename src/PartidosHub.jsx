@@ -5,7 +5,7 @@ import MatchStatsPanel from "./MatchStatsPanel";
 import { supabase } from "./supabase";
 
 const API_PATH="/api/fmv-partidos";
-const NATIVE_API="https://www.voleysanmartin.com.ar/api/fmv-partidos";
+const NATIVE_API="/api/fmv-partidos";
 
 function normalizeName(value=""){
   return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
@@ -45,13 +45,13 @@ function scoreText(match){
 function isMsmMatch(match){
   const local=normalizeName(match?.local);
   const visitor=normalizeName(match?.visitor);
-  return local.startsWith("MSM")||visitor.startsWith("MSM");
+  return local.startsWith("JNN")||visitor.startsWith("JNN");
 }
 function archiveMatch(session){
   return {
     id:session.external_match_id,
     kind:session.status==="completed"?"result":"live",
-    local:session.our_team||"MSM",
+    local:session.our_team||"JNN",
     visitor:session.rival_team||"Rival",
     categoryLabel:session.category_label,
     branch:session.branch,
@@ -248,7 +248,7 @@ export default function PartidosHub({allowedCategories=null,unrestricted=false,c
 
     {statsArchiveOpen&&<section className="partidos-stats-archive card">
       <div className="partidos-stats-archive-head">
-        <div><span>Historial Técnico</span><h2>{currentPlayerId?"Mis Estadísticas De Partido":"Estadísticas Guardadas"}</h2><p>{currentPlayerId?"Sólo Tus Propias Acciones, En Modo Lectura.":"Partidos De MSM Con Estadísticas Registradas."}</p></div>
+        <div><span>Historial Técnico</span><h2>{currentPlayerId?"Mis Estadísticas De Partido":"Estadísticas Guardadas"}</h2><p>{currentPlayerId?"Sólo Tus Propias Acciones, En Modo Lectura.":"Partidos De JNN Con Estadísticas Registradas."}</p></div>
         <button type="button" onClick={()=>void loadStatsArchive()} disabled={statsArchiveLoading}>↻ {statsArchiveLoading?"Actualizando...":"Actualizar"}</button>
       </div>
       {statsArchiveMessage&&<div className="partidos-message">{statsArchiveMessage}</div>}

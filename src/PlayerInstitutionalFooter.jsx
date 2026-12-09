@@ -26,9 +26,9 @@ export default function PlayerInstitutionalFooter() {
   if (!target) return null
 
   return createPortal(
-    <footer className="player-institutional-footer" aria-label="Municipalidad de San Martín VOLEY">
-      <img src="/Logo.jpg" alt="Municipalidad de San Martín - VOLEY" />
-      <span>Municipalidad de San Martín - VOLEY - #VamosElPoli</span>
+    <footer className="player-institutional-footer" aria-label="Municipalidad de Junín VOLEY">
+      <img src="/jnn-logo.webp" alt="Municipalidad de Junín - Voley" />
+      <span>Municipalidad de Junín - Voley - #VamosJunín</span>
     </footer>,
     target
   )

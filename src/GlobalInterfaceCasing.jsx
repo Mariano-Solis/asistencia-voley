@@ -5,7 +5,7 @@ const ATTRIBUTES = ["placeholder","title","aria-label"];
 const Y_TOKEN = /^[^\p{L}]*y[^\p{L}]*$/iu;
 
 function titleToken(token) {
-  if (/^#vamoselpoli$/iu.test(token)) return "#VamosElPoli";
+  if (/^#vamosjunin$/iu.test(token)) return "#VamosJunín";
   if (Y_TOKEN.test(token)) return token.replace(/y/iu,"y");
   return token.replace(/\p{L}/u, letter => letter.toLocaleUpperCase("es-AR"));
 }

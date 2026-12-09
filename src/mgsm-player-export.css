@@ -1,5 +1,5 @@
 /* =========================================================
-   MGSM VOLEY · EXPORTACIÓN DE RESUMEN POR CATEGORÍAS
+   JNN VOLEY · EXPORTACIÓN DE RESUMEN POR CATEGORÍAS
 ========================================================= */
 .player-export-row{
   width:100%;
@@ -23,7 +23,7 @@
   padding:9px 15px;
   border:0;
   border-radius:12px;
-  background:linear-gradient(180deg,#c21d27,#b5121b);
+  background:linear-gradient(180deg,#c21d27,#75a71b);
   color:#fff;
   box-shadow:0 8px 20px rgba(181,18,27,.16);
   font-size:12px;

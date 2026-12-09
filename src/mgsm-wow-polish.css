@@ -1,10 +1,10 @@
 /* =========================================================
-   MGSM VOLEY · WOW POLISH
+   JNN VOLEY · WOW POLISH
    Última capa visual: claridad, centrado, ritmo y consistencia.
 ========================================================= */
 :root{
-  --wow-red:#b5121b;
-  --wow-red-dark:#8f0d14;
+  --wow-red:#75a71b;
+  --wow-red-dark:#0e2348;
   --wow-ink:#20242a;
   --wow-muted:#69707a;
   --wow-bg:#f5f6f8;
@@ -109,7 +109,7 @@ input:focus,select:focus,textarea:focus{
 }
 .app>nav button:hover{transform:translateX(2px)}
 .app>nav button.active{
-  background:linear-gradient(90deg,#b5121b,#c72832);
+  background:linear-gradient(90deg,#75a71b,#c72832);
   box-shadow:0 9px 22px rgba(181,18,27,.19)
 }
 .nav-training-explicit-icon{

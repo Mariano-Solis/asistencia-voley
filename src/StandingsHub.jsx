@@ -49,7 +49,7 @@ function competitionLabel(value) {
 
 function institutionTeamKey(value) {
   const team = String(value || "").trim().toUpperCase();
-  return team === "MSM" || team === "MSM B" ? "MSM" : String(value || "").trim();
+  return team === "JNN" || team === "JNN B" ? "JNN" : String(value || "").trim();
 }
 
 function permissionKeysForCategory(category) {
@@ -289,7 +289,7 @@ function buildGeneralPositionRanking(tables, selectedKeys, fixtures = null) {
 async function loadGeneralRemainingFixtures(signal) {
   if (Capacitor.isNativePlatform()) {
     const response = await CapacitorHttp.get({
-      url: "https://www.voleysanmartin.com.ar/api/fmv-programacion",
+      url: "/api/fmv-programacion",
       headers: { Accept: "application/json" },
       connectTimeout: 15000,
       readTimeout: 15000,
@@ -392,7 +392,7 @@ export default function StandingsHub({ compact = false, allowedCategories = null
   const [competition, setCompetition] = useState("level1");
   const [branch, setBranch] = useState("female");
   const [selectedKeys, setSelectedKeys] = useState([]);
-  const [selectedTeam, setSelectedTeam] = useState("MSM");
+  const [selectedTeam, setSelectedTeam] = useState("JNN");
   const [advanced, setAdvanced] = useState(false);
   const [tables, setTables] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -606,7 +606,7 @@ export default function StandingsHub({ compact = false, allowedCategories = null
         const sub14Tables = ok.filter((table) => ["female:level3:sub14a", "female:level3:sub14b"].includes(table.tableKey));
         if (sub14Tables.length > 1) {
           const institutionalZones = sub14Tables.filter((table) =>
-            (table.positions || []).some((row) => institutionTeamKey(row.id_equipo) === "MSM")
+            (table.positions || []).some((row) => institutionTeamKey(row.id_equipo) === "JNN")
           );
           if (institutionalZones.length) {
             ok = ok.filter((table) =>
@@ -679,7 +679,7 @@ export default function StandingsHub({ compact = false, allowedCategories = null
         const sub14Tables = ok.filter((table) => ["female:level3:sub14a", "female:level3:sub14b"].includes(table.tableKey));
         if (sub14Tables.length > 1) {
           const institutionalZones = sub14Tables.filter((table) =>
-            (table.positions || []).some((row) => institutionTeamKey(row.id_equipo) === "MSM")
+            (table.positions || []).some((row) => institutionTeamKey(row.id_equipo) === "JNN")
           );
           if (institutionalZones.length) {
             ok = ok.filter((table) =>
@@ -777,7 +777,7 @@ export default function StandingsHub({ compact = false, allowedCategories = null
           </tr></thead>
           <tbody>{generalRanking.map((row) => {
             const detailByKey = new Map(row.details.map((detail) => [detail.tableKey, detail]));
-            return <tr key={row.team} className={row.team === "MSM" ? "is-msm" : ""}>
+            return <tr key={row.team} className={row.team === "JNN" ? "is-msm" : ""}>
               <td><span className="standings-position">{row.computedRank}</span></td>
               <td><div className="standings-team">{row.logo ? <img src={row.logo} alt="" loading="lazy"/> : null}<strong>{row.team}</strong></div></td>
               <td className="general-position-total"><b>{row.totalPoints}</b></td>
@@ -807,7 +807,7 @@ export default function StandingsHub({ compact = false, allowedCategories = null
 
   useEffect(() => {
     if (selectedTeam !== "__ALL__" && !teams.includes(selectedTeam)) {
-      setSelectedTeam(teams.includes("MSM") ? "MSM" : "__ALL__");
+      setSelectedTeam(teams.includes("JNN") ? "JNN" : "__ALL__");
     }
   }, [teams.join("|")]);
 
@@ -915,7 +915,7 @@ export default function StandingsHub({ compact = false, allowedCategories = null
                 {advanced && <><th>PJ</th><th>PG</th><th>PP</th><th>SG</th><th>SP</th></>}
               </tr></thead>
               <tbody>
-                {aggregate.map((row) => <tr key={row.team} className={row.team === "MSM" ? "is-msm" : ""}>
+                {aggregate.map((row) => <tr key={row.team} className={row.team === "JNN" ? "is-msm" : ""}>
                   <td><span className="standings-position">{row.computedRank}</span></td>
                   <td><div className="standings-team">{row.logo ? <img src={row.logo} alt="" loading="lazy"/> : null}<strong>{row.team}</strong></div></td>
                   <td>{row.appearances}</td>
@@ -951,7 +951,7 @@ export default function StandingsHub({ compact = false, allowedCategories = null
             <div className="standings-table-wrap">
               <table className="standings-table">
                 <thead><tr><th>Pos.</th><th>Equipo</th><th>PTS</th><th>PJ</th><th>PG</th><th>PP</th></tr></thead>
-                <tbody>{table.positions.map((row) => <tr key={`${table.tableKey}:${row.id_equipo}`} className={institutionTeamKey(row.id_equipo) === "MSM" ? "is-msm" : ""}>
+                <tbody>{table.positions.map((row) => <tr key={`${table.tableKey}:${row.id_equipo}`} className={institutionTeamKey(row.id_equipo) === "JNN" ? "is-msm" : ""}>
                   <td><span className="standings-position">{row.posicion}</span></td>
                   <td><div className="standings-team">{row.logo ? <img src={row.logo} alt="" loading="lazy"/> : null}<strong>{row.id_equipo}</strong></div></td>
                   <td><b>{row.puntos}</b></td><td>{row.jugados}</td><td>{row.ganados}</td><td>{row.perdidos}</td>
@@ -1008,7 +1008,7 @@ export default function StandingsHub({ compact = false, allowedCategories = null
         <div className="standings-table-wrap">
           <table className="standings-table">
             <thead><tr><th>Pos.</th><th>Equipo</th><th>PTS</th><th>PJ</th><th>PG</th><th>PP</th></tr></thead>
-            <tbody>{table.positions.map((row) => <tr key={`${table.tableKey}:${row.id_equipo}`} className={institutionTeamKey(row.id_equipo) === "MSM" ? "is-msm" : ""}>
+            <tbody>{table.positions.map((row) => <tr key={`${table.tableKey}:${row.id_equipo}`} className={institutionTeamKey(row.id_equipo) === "JNN" ? "is-msm" : ""}>
               <td><span className="standings-position">{row.posicion}</span></td>
               <td><div className="standings-team">{row.logo ? <img src={row.logo} alt="" loading="lazy"/> : null}<strong>{row.id_equipo}</strong></div></td>
               <td><b>{row.puntos}</b></td><td>{row.jugados}</td><td>{row.ganados}</td><td>{row.perdidos}</td>
@@ -1138,7 +1138,7 @@ export default function StandingsHub({ compact = false, allowedCategories = null
               {advanced && <><th>PJ</th><th>PG</th><th>PP</th><th>SG</th><th>SP</th></>}
             </tr></thead>
             <tbody>
-              {comparisonRows.map((row) => <tr key={row.team} className={row.team === "MSM" ? "is-msm" : ""}>
+              {comparisonRows.map((row) => <tr key={row.team} className={row.team === "JNN" ? "is-msm" : ""}>
                 {selectedTeam === "__ALL__" && <td><span className="standings-position">{row.computedRank}</span></td>}
                 <td><div className="standings-team">{row.logo ? <img src={row.logo} alt="" loading="lazy"/> : null}<strong>{row.team}</strong></div></td>
                 <td>{row.appearances}</td>
@@ -1170,7 +1170,7 @@ export default function StandingsHub({ compact = false, allowedCategories = null
         <div className="standings-table-wrap">
           <table className="standings-table">
             <thead><tr><th>Pos.</th><th>Equipo</th><th>PTS</th><th>PJ</th><th>PG</th><th>PP</th></tr></thead>
-            <tbody>{table.positions.map((row) => <tr key={`${table.tableKey}:${row.id_equipo}`} className={institutionTeamKey(row.id_equipo) === "MSM" ? "is-msm" : ""}>
+            <tbody>{table.positions.map((row) => <tr key={`${table.tableKey}:${row.id_equipo}`} className={institutionTeamKey(row.id_equipo) === "JNN" ? "is-msm" : ""}>
               <td><span className="standings-position">{row.posicion}</span></td>
               <td><div className="standings-team">{row.logo ? <img src={row.logo} alt="" loading="lazy"/> : null}<strong>{row.id_equipo}</strong></div></td>
               <td><b>{row.puntos}</b></td><td>{row.jugados}</td><td>{row.ganados}</td><td>{row.perdidos}</td>

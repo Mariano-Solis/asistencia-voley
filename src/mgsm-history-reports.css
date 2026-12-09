@@ -1,5 +1,5 @@
 /* =========================================================
-   MGSM VOLEY · HISTORIAL POR CATEGORÍAS + EXPORTACIÓN
+   JNN VOLEY · HISTORIAL POR CATEGORÍAS + EXPORTACIÓN
 ========================================================= */
 .player-attendance-summary-head.compact{
   margin-bottom:8px;
@@ -169,7 +169,7 @@
   place-items:center;
   border-radius:12px;
   background:#fff0f1;
-  color:#b5121b;
+  color:#75a71b;
   font-size:20px;
   font-weight:900;
 }
@@ -214,7 +214,7 @@
   place-items:center;
   border-radius:14px;
   background:#fff0f1;
-  color:#b5121b;
+  color:#75a71b;
   font-size:24px;
   font-weight:900;
 }

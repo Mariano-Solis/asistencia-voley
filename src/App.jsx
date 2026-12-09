@@ -7,10 +7,10 @@ import { supabase } from "./supabase";
 import PhotoSourcePicker from "./PhotoSourcePicker";
 import RequiredPlayerPhotoGate from "./RequiredPlayerPhotoGate";
 
-const PUBLIC_APP_URL = "https://voleysanmartin.com.ar/";
-const APP_NAME = "Municipalidad De San Martín - VOLEY";
-const TAGLINE = "#VamosElPoli";
-const LOGO = "/Logo.jpg";
+const PUBLIC_APP_URL = import.meta.env.VITE_JNN_APP_URL || window.location.origin + "/";
+const APP_NAME = "Municipalidad de Junín - Voley";
+const TAGLINE = "#VamosJunín";
+const LOGO = "/jnn-logo.webp";
 const TYPES = { training: "Entrenamiento", match: "Partido", tournament: "Torneo" };
 const STATUS = { present: "Presente", late: "Tarde", absent: "Ausente" };
 const dateText = v => v ? new Date(`${v}T12:00:00`).toLocaleDateString("es-AR") : "—";
@@ -283,7 +283,7 @@ function DualPlayerDashboard({ session, player: initialPlayer, onSwitchAdmin, on
   return (
     <main className="player-app">
       <header className="topbar">
-        <div className="brand compact"><img src={LOGO} alt="MGSM VOLEY MENDOZA"/><div><strong>{APP_NAME}</strong><span>{TAGLINE}</span></div></div>
+        <div className="brand compact"><img src={LOGO} alt="JNN VOLEY MENDOZA"/><div><strong>{APP_NAME}</strong><span>{TAGLINE}</span></div></div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" }}>
           <button type="button" onClick={onSwitchAdmin}>👨‍🏫 Ir A Profe</button>
           <button type="button" onClick={onLogout}>Salir</button>

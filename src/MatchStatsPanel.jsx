@@ -96,7 +96,7 @@ function initials(player){
   return playerName(player).split(/\s+/).filter(Boolean).slice(0,2).map(item=>item[0]).join("").toUpperCase()||"?";
 }
 function actionLabel(event){
-  if(event.skill==="team_point")return "Punto MSM";
+  if(event.skill==="team_point")return "Punto JNN";
   if(event.skill==="opponent_point")return "Punto Rival";
   const skill=SKILLS.find(item=>item.key===event.skill);
   const outcome=skill?.outcomes.find(item=>item.key===event.outcome);
@@ -187,10 +187,10 @@ export default function MatchStatsPanel({match,category,canManage=false,canView=
   const actorRef=useRef(null);
   const flashTimer=useRef(null);
 
-  const ourIsLocal=normalize(match?.local).startsWith("MSM");
-  const ourIsVisitor=normalize(match?.visitor).startsWith("MSM");
+  const ourIsLocal=normalize(match?.local).startsWith("JNN");
+  const ourIsVisitor=normalize(match?.visitor).startsWith("JNN");
   const validMsmMatch=ourIsLocal||ourIsVisitor;
-  const ourTeam=ourIsLocal?match?.local:ourIsVisitor?match?.visitor:"MSM";
+  const ourTeam=ourIsLocal?match?.local:ourIsVisitor?match?.visitor:"JNN";
   const rivalTeam=ourIsLocal?match?.visitor:ourIsVisitor?match?.local:"Rival";
 
   function flash(text){
@@ -205,7 +205,7 @@ export default function MatchStatsPanel({match,category,canManage=false,canView=
     return actorRef.current;
   }
   async function load(){
-    if(!validMsmMatch){setLoading(false);setMessage("Las Estadísticas Institucionales Sólo Se Habilitan En Partidos Donde Participa MSM.");return;}
+    if(!validMsmMatch){setLoading(false);setMessage("Las Estadísticas Institucionales Sólo Se Habilitan En Partidos Donde Participa JNN.");return;}
     if(!category?.id){setLoading(false);setMessage("No Se Pudo Vincular Este Partido Con Una Categoría Interna.");return;}
     setLoading(true);setMessage("");
     try{
@@ -226,7 +226,7 @@ export default function MatchStatsPanel({match,category,canManage=false,canView=
           branch:match.branch||category.gender||"female",
           match_date:isoDate(match.date),
           location:match.place||null,
-          our_team:ourTeam||"MSM",
+          our_team:ourTeam||"JNN",
           rival_team:rivalTeam||"Rival",
           created_by:uid,
           input_mode:"rally",
@@ -519,7 +519,7 @@ export default function MatchStatsPanel({match,category,canManage=false,canView=
   return createPortal(<div className="match-stats-backdrop" role="dialog" aria-modal="true">
     <section className="match-stats-panel ultra-live">
       <header className="match-stats-head">
-        <div><span>📊 Estadísticas Ultra Live</span><h2>{ourTeam||"MSM"} vs {rivalTeam||"Rival"}</h2><small>{match.categoryLabel||category?.name}</small></div>
+        <div><span>📊 Estadísticas Ultra Live</span><h2>{ourTeam||"JNN"} vs {rivalTeam||"Rival"}</h2><small>{match.categoryLabel||category?.name}</small></div>
         <div className="match-stats-head-actions">
           {canManage&&canOpenBoard&&<button type="button" className="match-stats-board-shortcut" onClick={()=>window.dispatchEvent(new CustomEvent("voley:quick-board-open"))}>🖍️ Pizarra</button>}
           <button type="button" className="match-stats-close" onClick={onClose} aria-label="Cerrar">×</button>
@@ -528,7 +528,7 @@ export default function MatchStatsPanel({match,category,canManage=false,canView=
 
       {loading?<div className="match-stats-empty">Cargando Estadísticas...</div>:!session?<div className="match-stats-empty">{message||"Sin Estadísticas Disponibles."}</div>:<>
         <section className="match-live-scorebar">
-          <div className="match-live-team ours"><span>{ourTeam||"MSM"}</span><strong>{score.us}</strong></div>
+          <div className="match-live-team ours"><span>{ourTeam||"JNN"}</span><strong>{score.us}</strong></div>
           <div className="match-live-center"><b>Set {session.current_set}</b><small>Rotación {session.rotation||1}</small><span className={"match-live-status "+realtimeStatus}>{realtimeStatus==="live"?"● EN TIEMPO REAL":realtimeStatus==="error"?"● SIN REALTIME":"● CONECTANDO"}</span></div>
           <div className="match-live-team"><strong>{score.opponent}</strong><span>{rivalTeam||"Rival"}</span></div>
           {canManage&&<button type="button" className="match-live-undo" disabled={!events.length} onClick={()=>void undo()}>↶ Deshacer</button>}
@@ -614,7 +614,7 @@ export default function MatchStatsPanel({match,category,canManage=false,canView=
 
         {(captureView==="summary"||!canManage)&&<>
           {canManage&&<section className="match-stats-team-summary">
-            <div className="match-stats-section-title"><div><span>Equipo</span><h3>Resumen Técnico De MSM</h3></div><b>{events.length} Acciones</b></div>
+            <div className="match-stats-section-title"><div><span>Equipo</span><h3>Resumen Técnico De JNN</h3></div><b>{events.length} Acciones</b></div>
             <div className="match-stats-team-metrics">
               <div><span>Aces</span><b>{teamSummary.aces}</b><small>{teamSummary.serve} Saques</small></div>
               <div><span>Recepción +</span><b>{pct(teamSummary.receptionPositivePct)}</b><small>{teamSummary.receptions} Recepciones</small></div>

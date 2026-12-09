@@ -1,5 +1,5 @@
 /* =========================================================
-   MGSM VOLEY · PERFIL JUGADOR@ + ENTRENAMIENTO PROFE
+   JNN VOLEY · PERFIL JUGADOR@ + ENTRENAMIENTO PROFE
 ========================================================= */
 
 /* ---------------------------------------------------------
@@ -23,7 +23,7 @@
 }
 
 .player-app .stats .card.attendance-stat-active{
-  border-color:#b5121b!important;
+  border-color:#75a71b!important;
   background:linear-gradient(180deg,#fff 0%,#fff5f5 100%)!important;
   box-shadow:0 10px 26px rgba(181,18,27,.12)!important;
 }
@@ -35,7 +35,7 @@
   right:10px;
   padding:4px 8px;
   border-radius:999px;
-  background:#b5121b;
+  background:#75a71b;
   color:#fff;
   font-size:9px;
   font-weight:900;

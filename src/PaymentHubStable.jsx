@@ -9,9 +9,9 @@ const FEES = [10000, 15000, 20000];
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "application/pdf"]);
 const OFFICIAL_PAYMENT = {
-  alias: "comision.voley.mgsm",
-  cvu: "0000003100057442515764",
-  holder: "Pablo Javier Iglesias",
+  alias: "",
+  cvu: "",
+  holder: "",
   provider: "Mercado Pago",
 };
 
@@ -294,6 +294,7 @@ function buildPlayerPaymentStats(payments = [], maxPeriod, monthlyFee = 0) {
 }
 
 export function PlayerPaymentPanel({ player, onClose, embedded = false }) {
+  if (!import.meta.env.VITE_JNN_PAYMENT_CVU) return <section role="status" className="card">Pagos: cuenta de Junín pendiente de configurar.</section>;
   const inputRef = useRef(null);
   const refreshInFlightRef = useRef(false);
   const [payments, setPayments] = useState([]);
@@ -482,6 +483,7 @@ export function PlayerPaymentPanel({ player, onClose, embedded = false }) {
 
 
 export function SuperAdminReceiptUpload({ player, onClose, onUploaded }) {
+  if (!import.meta.env.VITE_JNN_PAYMENT_CVU) return <section role="status" className="card">Pagos: cuenta de Junín pendiente de configurar.</section>;
   const inputRef = useRef(null);
   const refreshInFlightRef = useRef(false);
   const [payments, setPayments] = useState([]);
@@ -634,6 +636,7 @@ export function SuperAdminReceiptUpload({ player, onClose, onUploaded }) {
 }
 
 export function AdminPaymentPanel({ role, userId, canApprovePayments = role === "super_admin", onClose, embedded = false }) {
+  if (!import.meta.env.VITE_JNN_PAYMENT_CVU) return <section role="status" className="card">Pagos: cuenta de Junín pendiente de configurar.</section>;
   const maxEligiblePeriod = maxEligiblePaymentPeriod();
   const paymentPeriods = availablePaymentPeriods(maxEligiblePeriod);
   const defaultPeriod = (() => {
@@ -1069,6 +1072,7 @@ export function AdminPaymentPanel({ role, userId, canApprovePayments = role === 
 }
 
 export default function PaymentHubStable() {
+  if (!import.meta.env.VITE_JNN_PAYMENT_CVU) return <section role="status" className="card">Pagos: cuenta de Junín pendiente de configurar.</section>;
   const [identity, setIdentity] = useState({ role: "", player: null, userId: "" });
   const [mode, setMode] = useState(() => localStorage.getItem("voley_access_mode") || "");
   const [open, setOpen] = useState(false);

@@ -1,5 +1,5 @@
 /* =========================================================
-   MGSM VOLEY · BIBLIOTECA DEL PROFE
+   JNN VOLEY · BIBLIOTECA DEL PROFE
 ========================================================= */
 .training-library{
   margin-top:14px;
@@ -118,7 +118,7 @@
 .training-library-mode button.active{
   border-color:#dca7ab;
   background:#fff0f1;
-  color:#b5121b;
+  color:#75a71b;
 }
 
 .training-library-file-picker{
@@ -441,7 +441,7 @@
   place-items:center;
   border-radius:9px;
   background:#fff0f1;
-  color:#b5121b;
+  color:#75a71b;
   font-size:15px;
   font-weight:900;
 }

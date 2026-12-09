@@ -10,15 +10,15 @@ export default function AdminDualTopbarAction() {
   useEffect(() => {
     const normalizeBranding = () => {
       document.querySelectorAll(".brand span").forEach((span) => {
-        if ((span.textContent || "").trim() === "#VamosElPoli") {
-          span.textContent = "#VamosElPoli";
+        if ((span.textContent || "").trim() === "#VamosJunín") {
+          span.textContent = "#VamosJunín";
         }
       });
 
       document.querySelectorAll("main.app > footer span").forEach((span) => {
         const text = span.textContent || "";
-        if (text.includes("#VamosElPoli")) {
-          span.textContent = text.replaceAll("#VamosElPoli", "#VamosElPoli");
+        if (text.includes("#VamosJunín")) {
+          span.textContent = text.replaceAll("#VamosJunín", "#VamosJunín");
         }
       });
     };

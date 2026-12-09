@@ -8,7 +8,7 @@ main.app .session-list .session-card > span:last-child {
   min-width: 132px;
   font-size: 0;
   text-align: right;
-  color: #8f0d14;
+  color: #0e2348;
   font-weight: 800;
 }
 
@@ -31,14 +31,14 @@ main.app .session-detail .record-actions .danger {
   border: 1px solid #efb6ba;
   border-radius: 10px;
   background: #fff1f2;
-  color: #9f1119 !important;
+  color: #527c12 !important;
   font-weight: 800;
 }
 
 main.app .session-detail .record-actions .danger:hover,
 main.app .session-detail .record-actions .danger:focus-visible {
   background: #fde2e4;
-  border-color: #c51f28;
+  border-color: #86b629;
 }
 
 @media (max-width: 768px) {
@@ -89,7 +89,7 @@ main.app .history-save-actions small {
   display: block;
   margin-top: 7px;
   text-align: center;
-  color: #8f0d14;
+  color: #0e2348;
   font-weight: 700;
 }
 

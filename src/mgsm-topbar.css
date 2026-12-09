@@ -1,4 +1,4 @@
-/* MGSM VOLEY · logo único en el encabezado */
+/* JNN VOLEY · logo único en el encabezado */
 .topbar{padding-left:clamp(18px,3vw,38px)!important}
 .topbar::before{display:none!important}
 .topbar .brand img{width:72px;height:72px;border-width:3px}

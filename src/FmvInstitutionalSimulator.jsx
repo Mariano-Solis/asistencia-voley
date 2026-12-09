@@ -9,7 +9,7 @@ const label={sub14:"Sub 14",sub16:"Sub 16",sub18:"Sub 18",mayores:"Primera"};
 async function loadFixtures(){
   let payload;
   if(Capacitor.isNativePlatform()){
-    const response=await CapacitorHttp.get({url:"https://www.voleysanmartin.com.ar/api/fmv-programacion",headers:{Accept:"application/json"}});
+    const response=await CapacitorHttp.get({url:"/api/fmv-programacion",headers:{Accept:"application/json"}});
     if(response.status<200||response.status>=300)throw Error("No se pudo consultar Courtrack");
     payload=typeof response.data==="string"?JSON.parse(response.data):response.data;
   }else{
@@ -110,7 +110,7 @@ export default function FmvInstitutionalSimulator({entries=[],loadTable}){
   const [coverage,setCoverage]=useState(false);
   const [busy,setBusy]=useState(true);
   const [error,setError]=useState("");
-  const [target,setTarget]=useState("MSM");
+  const [target,setTarget]=useState("JNN");
   const [predictions,setPredictions]=useState({});
   const [scenario,setScenario]=useState("manual");
   const [examples,setExamples]=useState(null);
@@ -153,7 +153,7 @@ export default function FmvInstitutionalSimulator({entries=[],loadTable}){
     {!coverage&&!busy?<p role="alert">Cobertura incompleta de tablas o partidos. No es posible certificar permanencia, ascenso ni descenso.</p>:null}
     <p>Categorías cargadas: {tables.length} de {entries.length}. Partidos pendientes detectados: {relevant.length}.</p>
     <label>Institución <select value={selected} onChange={e=>{setTarget(e.target.value);setScenario("manual");setPredictions({})}}>{teams.map(id=><option key={id} value={id}>{id}</option>)}</select></label>
-    <label>Escenario <select value={scenario} onChange={e=>setScenario(e.target.value)}><option value="manual">Resultados que elijo</option><option value="best">MSM / institución elegida gana todos sus pendientes</option><option value="worst">MSM / institución elegida pierde todos sus pendientes</option></select></label>
+    <label>Escenario <select value={scenario} onChange={e=>setScenario(e.target.value)}><option value="manual">Resultados que elijo</option><option value="best">JNN / institución elegida gana todos sus pendientes</option><option value="worst">JNN / institución elegida pierde todos sus pendientes</option></select></label>
     <p>Los escenarios favorable y desfavorable son simulaciones de los partidos de la institución, <strong>no máximos o mínimos matemáticos globales</strong>: los partidos entre rivales no elegidos quedan sin pronóstico.</p>
     <p>Descenso: los últimos dos puestos de la clasificación institucional, según el cupo informado por el usuario. Para Nivel I con 12 instituciones corresponden los puestos 11.º y 12.º.</p>
     <div style={{overflowX:"auto"}}><table className="standings-table"><thead><tr><th>Situación</th><th>Posición institucional</th><th>Puntos</th><th>Interpretación</th></tr></thead><tbody>

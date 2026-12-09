@@ -63,7 +63,7 @@ function AttendancePrompt(){
 function RosterShare(){
   const host=useHost("Jugador@s","data-roster-share-v2");const [categoryId,setCategoryId]=useState(""),[label,setLabel]=useState(""),[msg,setMsg]=useState("");
   useEffect(()=>{if(!host)return;const section=host.closest("section");const select=Array.from(section.querySelectorAll("select")).find(s=>Array.from(s.options).some(o=>o.value==="all"));const sync=()=>{if(!select||!select.value||select.value==="all"){setCategoryId("");setLabel("");return}setCategoryId(select.value);setLabel(select.options[select.selectedIndex]?.textContent?.trim()||"Categoría")};sync();select?.addEventListener("change",sync);return()=>select?.removeEventListener("change",sync)},[host]);
-  async function share(){const r=await supabase.from("players").select("full_name,team").eq("active",true).eq("category_id",categoryId).order("full_name");if(r.error)return setMsg(r.error.message);const text=["Municipalidad de San Martín - VOLEY","#VamosElPoli","",`Plantilla · ${label}`,"",...(r.data||[]).map((p,i)=>`${i+1}. ${p.full_name}${p.team?` · Equipo ${p.team}`:""}`),"",`Total: ${(r.data||[]).length} Jugador@s`].join("\n");try{if(navigator.share)await navigator.share({title:`Plantilla · ${label}`,text});else{await copyText(text);setMsg("✓ Plantilla copiada al portapapeles.")}}catch(_){}}
+  async function share(){const r=await supabase.from("players").select("full_name,team").eq("active",true).eq("category_id",categoryId).order("full_name");if(r.error)return setMsg(r.error.message);const text=["Municipalidad de Junín - Voley","#VamosJunín","",`Plantilla · ${label}`,"",...(r.data||[]).map((p,i)=>`${i+1}. ${p.full_name}${p.team?` · Equipo ${p.team}`:""}`),"",`Total: ${(r.data||[]).length} Jugador@s`].join("\n");try{if(navigator.share)await navigator.share({title:`Plantilla · ${label}`,text});else{await copyText(text);setMsg("✓ Plantilla copiada al portapapeles.")}}catch(_){}}
   if(!host)return null;return createPortal(<div className="workflow-share-bar"><button className="primary" disabled={!categoryId} onClick={share}>📤 Compartir plantilla del equipo</button>{!categoryId&&<span>Filtrá primero una categoría.</span>}{msg&&<span className="workflow-ok">{msg}</span>}</div>,host)
 }
 
@@ -81,8 +81,8 @@ function HistoryTool(){
     const categoryLabel=categories.find(c=>c.id===category)?.name||"Categoría";
     const selectedPlayer=players.find(p=>p.id===player)?.full_name||"";
     const lines=[
-      "🏐 *Municipalidad de San Martín - VOLEY*",
-      "#VamosElPoli",
+      "🏐 *Municipalidad de Junín - Voley*",
+      "#VamosJunín",
       "",
       "📊 *Tabla de asistencias*",
       `Rama: ${branchText[branch]||"—"}`,

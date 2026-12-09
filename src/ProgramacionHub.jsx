@@ -3,7 +3,7 @@ import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import { exportProgrammingWorkbook } from "./xlsxCategoryExport";
 
 const API_PATH = "/api/fmv-programacion";
-const NATIVE_API = "https://www.voleysanmartin.com.ar/api/fmv-programacion";
+const NATIVE_API = "/api/fmv-programacion";
 
 function normalizeName(value = "") {
   return String(value)
@@ -62,7 +62,7 @@ function programMatchDay(value) {
 
 function displayTeam(value) {
   const team = String(value || "").trim();
-  return team === "MSM B" ? "MSM B" : team;
+  return team === "JNN B" ? "JNN B" : team;
 }
 
 function matchBranch(match) {
@@ -75,7 +75,7 @@ function branchLabel(branch) {
 
 function institutionKey(value) {
   const team = String(value || "").trim().toUpperCase();
-  return team === "MSM B" ? "MSM" : team;
+  return team === "JNN B" ? "JNN" : team;
 }
 
 function opponentFor(match, institution) {
@@ -110,7 +110,7 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
   const [exportMessage, setExportMessage] = useState("");
   const [fixtureBranch, setFixtureBranch] = useState("all");
   const [fixtureCategoryKeys, setFixtureCategoryKeys] = useState(null);
-  const [fixtureInstitution, setFixtureInstitution] = useState("MSM");
+  const [fixtureInstitution, setFixtureInstitution] = useState("JNN");
   const [fixtureOpponent, setFixtureOpponent] = useState("all");
   const [programRoundIds, setProgramRoundIds] = useState(null);
   const [programStatus, setProgramStatus] = useState("all");
@@ -441,7 +441,7 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
     const visitorInstitution = institutionKey(match.visitor);
     if (fixtureInstitution !== "all" && ![localInstitution, visitorInstitution].includes(institutionKey(fixtureInstitution))) return false;
 
-    if (fixtureInstitution === "MSM" && match.overlapsTentative) return false;
+    if (fixtureInstitution === "JNN" && match.overlapsTentative) return false;
 
     const opponent = fixtureInstitution === "all" ? "" : opponentFor(match, fixtureInstitution);
     if (fixtureOpponent !== "all" && opponent !== fixtureOpponent) return false;
@@ -607,8 +607,8 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
     const selectionText = `${roundText} · ${branchText} · ${categoryText}`;
     const filenameRounds = exportPreview.map((round) => round.round).join("-");
     exportProgrammingWorkbook({
-      appName: "Municipalidad De San Martín - VOLEY",
-      title: "Programación Institucional · #VamosElPoli",
+      appName: "Municipalidad de Junín - Voley",
+      title: "Programación Institucional · #VamosJunín",
       exportDate: exportDateText(),
       selectionText,
       rounds: exportPreview,
@@ -622,8 +622,8 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
     <div className="programacion-hero">
       <div>
         <span className="eyebrow">Federación Mendocina De Voleibol</span>
-        <h1>{simpleMode ? "Mi Programación" : "Programación MSM"}</h1>
-        <p>{simpleMode ? "Fecha Confirmada y Próxima Fecha Tentativa De Tus Categorías." : "Últimas Dos Fechas Del Torneo Clausura, Filtradas Exclusivamente Para Municipalidad De San Martín."}</p>
+        <h1>{simpleMode ? "Mi Programación" : "Programación JNN"}</h1>
+        <p>{simpleMode ? "Fecha Confirmada y Próxima Fecha Tentativa De Tus Categorías." : "Últimas Dos Fechas Del Torneo Clausura, Filtradas Exclusivamente Para Municipalidad de Junín."}</p>
       </div>
       <div className="programacion-live">
         <span className={refreshing ? "pulse" : ""}>●</span>
@@ -912,13 +912,13 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
 
         <label>Institución
           <select value={fixtureInstitution} onChange={(event) => { setFixtureInstitution(event.target.value); setFixtureOpponent("all"); }}>
-            {fixtureInstitution === "MSM" || fixtureInstitutions.includes("MSM")
-              ? <option value="MSM">MSM · Municipalidad De San Martín</option>
+            {fixtureInstitution === "JNN" || fixtureInstitutions.includes("JNN")
+              ? <option value="JNN">JNN · Municipalidad de Junín</option>
               : null}
-            {fixtureInstitution !== "all" && fixtureInstitution !== "MSM" && !fixtureInstitutions.includes(fixtureInstitution)
+            {fixtureInstitution !== "all" && fixtureInstitution !== "JNN" && !fixtureInstitutions.includes(fixtureInstitution)
               ? <option value={fixtureInstitution}>{fixtureInstitution}</option>
               : null}
-            {fixtureInstitutions.filter((team) => team !== "MSM").map((team) => <option key={team} value={team}>{team}</option>)}
+            {fixtureInstitutions.filter((team) => team !== "JNN").map((team) => <option key={team} value={team}>{team}</option>)}
           </select>
         </label>
 

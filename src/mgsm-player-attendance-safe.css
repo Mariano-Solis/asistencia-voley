@@ -31,13 +31,13 @@
   letter-spacing:.02em;
 }
 .player-app .stats .card.attendance-filter-button.attendance-stat-active{
-  border-color:#b5121b;
+  border-color:#75a71b;
   background:linear-gradient(180deg,#fff 0%,#fff7f7 100%);
   box-shadow:0 10px 26px rgba(181,18,27,.14);
 }
 .player-app .stats .card.attendance-filter-button.attendance-stat-active::after{
   content:"Mostrando";
-  background:#b5121b;
+  background:#75a71b;
 }
 .player-app .history-row[hidden],
 .player-app .attendance-filter-empty-safe[hidden]{

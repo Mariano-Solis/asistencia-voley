@@ -1,5 +1,5 @@
 /* =========================================================
-   MGSM VOLEY · PARTIDOS
+   JNN VOLEY · PARTIDOS
 ========================================================= */
 .partidos-page{
   display:grid;
@@ -13,7 +13,7 @@
   gap:14px;
   padding:18px;
   border-radius:18px;
-  background:linear-gradient(135deg,#8f0d14 0%,#b5121b 55%,#d3232f 100%);
+  background:linear-gradient(135deg,#0e2348 0%,#75a71b 55%,#8fbd31 100%);
   color:#fff;
   box-shadow:0 12px 28px rgba(181,18,27,.16);
 }
@@ -112,7 +112,7 @@
 }
 
 .partidos-mode button.active{
-  background:#b5121b;
+  background:#75a71b;
   color:#fff;
   box-shadow:0 5px 13px rgba(181,18,27,.16);
 }
@@ -462,7 +462,7 @@
   gap:12px;
   padding:14px 15px;
   border-bottom:1px solid #f0e1e3;
-  background:linear-gradient(135deg,#8f0d14 0%,#b5121b 58%,#cd202b 100%);
+  background:linear-gradient(135deg,#0e2348 0%,#75a71b 58%,#8fbd31 100%);
   color:#fff;
 }
 
@@ -681,7 +681,7 @@
   justify-content:center;
   gap:7px;
   border-radius:12px;
-  background:#b5121b;
+  background:#75a71b;
   color:#fff;
   font-size:12px;
   font-weight:900;
@@ -739,7 +739,7 @@
 
 
 /* =========================================================
-   PARTIDOS · HISTORIAL DE ESTADÍSTICAS MSM
+   PARTIDOS · HISTORIAL DE ESTADÍSTICAS JNN
 ========================================================= */
 .partidos-stats-archive-button{
   min-height:40px;
@@ -747,7 +747,7 @@
   border:1px solid #e3e5e8;
   border-radius:10px;
   background:#fff;
-  color:#8f0d14;
+  color:#0e2348;
   font-size:11px;
   font-weight:900;
 }
@@ -768,7 +768,7 @@
   gap:14px;
 }
 .partidos-stats-archive-head span{
-  color:#b5121b;
+  color:#75a71b;
   font-size:9px;
   font-weight:950;
   text-transform:uppercase;
@@ -884,7 +884,7 @@
 }
 .partidos-stats-archive-open:focus-visible,
 .partidos-stats-archive-delete:focus-visible{
-  outline:2px solid #b5121b;
+  outline:2px solid #75a71b;
   outline-offset:-2px;
 }
 .partidos-stats-archive-open span{

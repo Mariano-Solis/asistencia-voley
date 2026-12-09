@@ -1,4 +1,4 @@
-:root{--mgsm-red:#b5121b;--mgsm-red-dark:#8f0f16;--mgsm-ink:#17181b;--mgsm-soft:#f5f6f8;--mgsm-line:#e3e6ea}
+:root{--mgsm-red:#75a71b;--mgsm-red-dark:#8f0f16;--mgsm-ink:#17181b;--mgsm-soft:#f5f6f8;--mgsm-line:#e3e6ea}
 
 /* Botones flotantes creados para doble función */
 button[style*="position: fixed"][style*="borderRadius: 999"],

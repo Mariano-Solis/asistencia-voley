@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { supabase } from "./supabase";
 
-const PUBLIC_APP_URL = "https://voleysanmartin.com.ar/";
+const PUBLIC_APP_URL = import.meta.env.VITE_JNN_APP_URL || window.location.origin + "/";
 
 const normalizeSpaces = (value = "") => String(value).trim().replace(/\s+/g, " ");
 const normalizeFirstName = (value = "") => normalizeSpaces(value)
@@ -148,7 +148,7 @@ export default function ProfessorSelfSignup() {
           <div className="professor-signup-card">
             <div className="professor-signup-head">
               <div>
-                <span className="professor-signup-kicker">MGSM VOLEY MENDOZA</span>
+                <span className="professor-signup-kicker">JNN VOLEY MENDOZA</span>
                 <h2>Crear Cuenta De Profe</h2>
                 <p>Cada Profe Crea Su Propia Cuenta. El Super Administrador Debe Aprobarla Antes De Habilitar El Acceso.</p>
               </div>

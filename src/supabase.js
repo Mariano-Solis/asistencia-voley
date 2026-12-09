@@ -2,27 +2,8 @@ import { createClient } from '@supabase/supabase-js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY
-const OFFICIAL_APP_URL = 'https://voleysanmartin.com.ar/'
-
-if (typeof window !== 'undefined') {
-  const hostname = window.location.hostname.toLowerCase()
-  const isVercelHost = hostname === 'asistencia-voley.vercel.app' || hostname.endsWith('.vercel.app')
-
-  if (isVercelHost) {
-    const official = new URL(OFFICIAL_APP_URL)
-    official.pathname = window.location.pathname
-    official.search = window.location.search
-    official.hash = window.location.hash
-    window.location.replace(official.toString())
-  }
-}
-
-const getAuthRedirectUrl = () => {
-  if (typeof window === 'undefined') return OFFICIAL_APP_URL
-  return window.location.hostname === 'localhost'
-    ? window.location.origin
-    : OFFICIAL_APP_URL
-}
+const OFFICIAL_APP_URL = import.meta.env.VITE_JNN_APP_URL || (typeof window !== 'undefined' ? window.location.origin + '/' : '/');
+const getAuthRedirectUrl = () => OFFICIAL_APP_URL;
 
 const edgeBaseUrl = url ? url.replace(/\/$/, '') : ''
 
@@ -65,7 +46,9 @@ const client = url && key
   : null
 
 if (client) {
+  const originalSignUp = client.auth.signUp.bind(client.auth)
   const originalResend = client.auth.resend.bind(client.auth)
+  const originalResetPasswordForEmail = client.auth.resetPasswordForEmail.bind(client.auth)
 
   client.auth.signUp = async ({ email, password, options = {} }) => {
     const cleanEmail = String(email || '').trim().toLowerCase()
@@ -84,6 +67,10 @@ if (client) {
           },
         }
       }
+    }
+
+    if (!import.meta.env.VITE_JNN_AUTH_EMAIL_FUNCTION) {
+      return originalSignUp({ email: cleanEmail, password, options: { ...options, emailRedirectTo: options?.emailRedirectTo || getAuthRedirectUrl() } })
     }
 
     const { data, error } = await callAuthEmail({
@@ -110,6 +97,10 @@ if (client) {
   client.auth.resend = async ({ type, email, options = {} }) => {
     if (type !== 'signup') return originalResend({ type, email, options })
 
+    if (!import.meta.env.VITE_JNN_AUTH_EMAIL_FUNCTION) {
+      return originalResend({ type, email, options: { ...options, emailRedirectTo: options?.emailRedirectTo || getAuthRedirectUrl() } })
+    }
+
     const { data, error } = await callAuthEmail({
       action: 'resend',
       email: String(email || '').trim().toLowerCase(),
@@ -131,6 +122,9 @@ if (client) {
   }
 
   client.auth.resetPasswordForEmail = async (email, options = {}) => {
+    if (!import.meta.env.VITE_JNN_AUTH_EMAIL_FUNCTION) {
+      return originalResetPasswordForEmail(email, { ...options, redirectTo: options?.redirectTo || getAuthRedirectUrl() })
+    }
     const { data, error } = await callAuthEmail({
       action: 'recovery',
       email: String(email || '').trim().toLowerCase(),

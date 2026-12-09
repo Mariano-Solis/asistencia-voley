@@ -1,13 +1,13 @@
 import { createWorker } from "tesseract.js";
 import engData from "@tesseract.js-data/eng";
 
-const SUPABASE_URL = "https://sswdpyksugjtfimptmww.supabase.co";
+const SUPABASE_URL = process.env.SUPABASE_URL || "";
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png"]);
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 const OFFICIAL_DESTINATION = {
-  cvu: "0000003100057442515764",
-  name: "Pablo Javier Iglesias",
+  cvu: "",
+  name: "",
   provider: "Mercado Pago",
 };
 
@@ -267,6 +267,7 @@ function analyzeOcr(text, confidence, period) {
 }
 
 export default async function handler(req, res) {
+  if (!process.env.JNN_PAYMENT_CVU || !SUPABASE_URL) return json(res, 503, { error: "Los pagos de Junín todavía no están configurados." });
   if (req.method !== "POST") return json(res, 405, { error: "Método no permitido." });
 
   try {
@@ -294,7 +295,7 @@ export default async function handler(req, res) {
       return json(res, 400, { error: "URL de archivo inválida." });
     }
 
-    if (parsedUrl.hostname !== "sswdpyksugjtfimptmww.supabase.co" || !parsedUrl.pathname.includes("/storage/v1/object/sign/payment-receipts/")) {
+    if (parsedUrl.origin !== SUPABASE_URL || !parsedUrl.pathname.includes("/storage/v1/object/sign/payment-receipts/")) {
       return json(res, 400, { error: "El archivo no pertenece al almacenamiento privado de comprobantes." });
     }
 

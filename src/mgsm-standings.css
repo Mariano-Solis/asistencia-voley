@@ -115,7 +115,7 @@
 .general-positions-head .eyebrow{
   display:block;
   margin-bottom:4px;
-  color:#b5121b;
+  color:#75a71b;
 }
 
 .general-positions-head>small{
@@ -168,7 +168,7 @@
 .general-positions-chips button.active{
   border-color:#d98289;
   background:#fff4f5;
-  color:#b5121b;
+  color:#75a71b;
   box-shadow:0 0 0 2px rgba(181,18,27,.05);
 }
 
@@ -181,7 +181,7 @@
   justify-content:center;
   gap:7px;
   border-radius:11px;
-  background:#b5121b;
+  background:#75a71b;
   color:#fff;
   font-size:11px;
   font-weight:900;
@@ -232,7 +232,7 @@
 }
 
 .general-position-total b{
-  color:#b5121b;
+  color:#75a71b;
   font-size:18px;
 }
 
@@ -570,7 +570,7 @@
 
 .general-positions-table thead th:nth-child(3){
   z-index:6;
-  color:#b5121b;
+  color:#75a71b;
   background:#fff4f5;
 }
 

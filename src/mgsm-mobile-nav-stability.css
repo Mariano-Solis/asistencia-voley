@@ -1,5 +1,5 @@
 /* =========================================================
-   MGSM VOLEY · MOBILE NAV STABILITY
+   JNN VOLEY · MOBILE NAV STABILITY
    Autoridad final para evitar conflictos entre capas históricas.
 ========================================================= */
 @media (max-width: 820px) {
@@ -91,9 +91,9 @@
   }
 
   main.app > nav button.active{
-    background:linear-gradient(180deg,#c51f28,#b5121b)!important;
+    background:linear-gradient(180deg,#86b629,#75a71b)!important;
     color:#fff!important;
-    border-color:#b5121b!important;
+    border-color:#75a71b!important;
     box-shadow:0 6px 16px rgba(181,18,27,.18)!important;
   }
 
