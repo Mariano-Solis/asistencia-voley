@@ -1,18 +1,8 @@
-import { copyFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-function stableLogoAsset() {
-  return {
-    name: 'stable-logo-asset',
-    closeBundle() {
-      copyFileSync('Logo.jpg', 'dist/Logo.jpg')
-    },
-  }
-}
-
 export default defineConfig({
-  plugins: [react(), stableLogoAsset()],
+  plugins: [react()],
   build: {
     rollupOptions: {
       output: {
