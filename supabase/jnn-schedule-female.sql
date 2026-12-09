@@ -14,10 +14,10 @@ insert into public.schedule_days(day) values ('Martes'),('Jueves') on conflict d
 
 alter table public.schedule_days enable row level security;
 alter table public.schedule_slots enable row level security;
-grant select on public.schedule_days, public.schedule_slots to authenticated;
+grant select on public.schedule_days, public.schedule_slots to anon, authenticated;
 grant insert, update, delete on public.schedule_days, public.schedule_slots to authenticated;
-create policy "schedule days read" on public.schedule_days for select to authenticated using (true);
-create policy "schedule slots read" on public.schedule_slots for select to authenticated using (true);
+create policy "schedule days read" on public.schedule_days for select to anon, authenticated using (true);
+create policy "schedule slots read" on public.schedule_slots for select to anon, authenticated using (true);
 create policy "schedule days insert" on public.schedule_days for insert to authenticated with check (exists(select 1 from public.profiles where id=auth.uid() and role='super_admin' and active));
 create policy "schedule days delete" on public.schedule_days for delete to authenticated using (exists(select 1 from public.profiles where id=auth.uid() and role='super_admin' and active));
 create policy "schedule slots insert" on public.schedule_slots for insert to authenticated with check (exists(select 1 from public.profiles where id=auth.uid() and role='super_admin' and active));
