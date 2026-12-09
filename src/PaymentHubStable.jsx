@@ -5,7 +5,7 @@ import { PaymentDestinationGate } from "./PaymentDestination";
 import { exportInstitutionalPaymentsWorkbook } from "./xlsxCategoryExport";
 
 const BUCKET = "payment-receipts";
-const PAYMENT_START_PERIOD = "2026-10-01";
+const PAYMENT_START_PERIOD = "2026-12-01";
 const FEES = [10000, 15000, 20000];
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "application/pdf"]);
@@ -39,8 +39,6 @@ function addMonths(period, amount = 1) {
 function maxEligiblePaymentPeriod() {
   const { year, month, day } = mendozaDateParts();
   const current = `${year}-${String(month).padStart(2, "0")}-01`;
-  if (current < "2026-09-01") return null;
-  if (current === "2026-09-01") return day >= 25 ? PAYMENT_START_PERIOD : null;
   if (current < PAYMENT_START_PERIOD) return null;
   return day >= 25 ? addMonths(current, 1) : current;
 }
@@ -336,7 +334,7 @@ export function PlayerPaymentPanelInner({ player, onClose, embedded = false, des
   }, [verifying, player?.id]);
 
   async function upload(file) {
-    if (!paymentsStarted) { setMessage("Los Pagos Se Habilitan El 25 De Septiembre."); return; }
+    if (!paymentsStarted) { setMessage("Los pagos comienzan en diciembre de 2026."); return; }
     if (!period) { setMessage("✓ No Tenés Cuotas Habilitadas Pendientes."); return; }
     if (!file || !player?.monthly_fee || verifying) return;
     if (!ALLOWED_TYPES.has(file.type)) {
@@ -428,8 +426,8 @@ export function PlayerPaymentPanelInner({ player, onClose, embedded = false, des
 
         {!paymentsStarted ? <section className="stable-pay-start-notice">
           <span>📅</span>
-          <h3>Pagos A Partir De Octubre</h3>
-          <p>Durante Septiembre Estamos Creando y Aprobando Cuentas. La Carga De Pagos Se Habilita El 25 De Septiembre Para Abonar Octubre.</p>
+          <h3>Pagos A Partir De Diciembre</h3>
+          <p>La carga de pagos comienza en diciembre de 2026.</p>
         </section> : <>
         <OfficialAccount onCopy={copyAlias} destination={destination} />
 
@@ -897,8 +895,8 @@ export function AdminPaymentPanelInner({ role, userId, canApprovePayments = role
 
         {!paymentsStarted ? <section className="stable-pay-start-notice">
           <span>📅</span>
-          <h3>Pagos A Partir De Octubre</h3>
-          <p>Septiembre No Genera Deuda. La Carga De Comprobantes Se Habilita El 25 De Septiembre Para El Período Octubre De 2026.</p>
+          <h3>Pagos A Partir De Diciembre</h3>
+          <p>La carga de pagos comienza en diciembre de 2026.</p>
         </section> : <>
         <div className="stable-pay-period-picker">
           <label><span>Período</span><select value={period} onChange={(e) => setPeriod(e.target.value)}>{paymentPeriods.map((value) => <option key={value} value={value}>{periodLabel(value)}</option>)}</select></label>

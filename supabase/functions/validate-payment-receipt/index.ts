@@ -8,7 +8,7 @@ const corsHeaders = {
 };
 
 const BUCKET = "payment-receipts";
-const PAYMENT_START_PERIOD = "2026-10-01";
+const PAYMENT_START_PERIOD = "2026-12-01";
 
 function mendozaDateParts() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -33,8 +33,6 @@ function addMonths(period: string, amount = 1) {
 function maxEligiblePaymentPeriod() {
   const { year, month, day } = mendozaDateParts();
   const current = `${year}-${String(month).padStart(2, "0")}-01`;
-  if (current < "2026-09-01") return null;
-  if (current === "2026-09-01") return day >= 25 ? PAYMENT_START_PERIOD : null;
   if (current < PAYMENT_START_PERIOD) return null;
   return day >= 25 ? addMonths(current, 1) : current;
 }
@@ -88,9 +86,9 @@ Deno.serve(async (req: Request) => {
     const requestedPlayerId = String(payload?.player_id || "").trim();
 
     if (!/^\d{4}-\d{2}-01$/.test(periodMonth)) return reply(400, { error: "Período inválido." });
-    if (periodMonth < PAYMENT_START_PERIOD) return reply(400, { error: "El Registro De Pagos Comienza En Octubre De 2026." });
+    if (periodMonth < PAYMENT_START_PERIOD) return reply(400, { error: "El registro de pagos comienza en diciembre de 2026." });
     const maxEligiblePeriod = maxEligiblePaymentPeriod();
-    if (!maxEligiblePeriod) return reply(400, { error: "La Carga De Pagos Se Habilita El 25 De Septiembre De 2026." });
+    if (!maxEligiblePeriod) return reply(400, { error: "La carga de pagos comienza en diciembre de 2026." });
     if (!ALLOWED_TYPES.has(receiptType)) return reply(400, { error: "Tipo de archivo no permitido." });
 
     let player: { id: string; user_id: string | null; monthly_fee: number | null; active: boolean } | null = null;
