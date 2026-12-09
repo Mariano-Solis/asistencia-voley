@@ -299,7 +299,7 @@
 .match-live-mode button.active{
   border-color:#d58a90;
   background:#fff0f1;
-  color:#a81019;
+  color:#527c12;
   box-shadow:0 5px 14px rgba(181,18,27,.08);
 }
 
@@ -401,7 +401,7 @@
 .match-lineup-roster button.active{
   border-color:#86b629;
   background:#fff0f1;
-  color:#a81019;
+  color:#527c12;
 }
 
 .match-lineup-roster button.active i{
@@ -1256,7 +1256,7 @@
   border:1px solid #efc9cd;
   border-radius:11px;
   background:#fff1f2;
-  color:#a81019;
+  color:#527c12;
   font-size:9px;
   font-weight:950;
   white-space:nowrap;
@@ -1379,7 +1379,7 @@
   background:#fff;
 }
 .match-lineup-zone-grid label>span{
-  color:#a81019;
+  color:#527c12;
   font-size:8px;
   font-weight:950;
 }

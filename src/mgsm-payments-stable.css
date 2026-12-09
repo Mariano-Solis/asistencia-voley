@@ -511,7 +511,7 @@
 .stable-pay-category-checks label.selected{
   border-color:#dd9ba1;
   background:#fff6f7;
-  color:#a81019;
+  color:#527c12;
   box-shadow:0 3px 10px rgba(181,18,27,.06);
 }
 
@@ -743,7 +743,7 @@
 .stable-pay-category-accordion-body label.selected{
   border-color:#dda0a6;
   background:#fff6f7;
-  color:#a81019;
+  color:#527c12;
 }
 
 .stable-pay-category-accordion-body input[type="checkbox"]{

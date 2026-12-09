@@ -289,7 +289,7 @@
   padding:7px 10px;
   border-radius:999px;
   background:#fff2f3;
-  color:#a81019;
+  color:#527c12;
   font-size:11px;
   font-weight:900;
 }
@@ -323,7 +323,7 @@
 .partidos-message{
   border-color:#ecc7ca;
   background:#fff7f7;
-  color:#a81019;
+  color:#527c12;
 }
 
 .partidos-footnote{
@@ -587,7 +587,7 @@
   border:1px solid #ecc8cb;
   border-radius:14px;
   background:#fff6f7;
-  color:#a81019;
+  color:#527c12;
 }
 
 .partido-detail-live-score span{
@@ -645,7 +645,7 @@
 
 .partido-detail-set-row.current{
   background:#fff5f6;
-  color:#a81019;
+  color:#527c12;
 }
 
 .partido-detail-set-row b{
@@ -754,7 +754,7 @@
 .partidos-stats-archive-button.active{
   background:#fff1f2;
   border-color:#e5aeb3;
-  color:#a81019;
+  color:#527c12;
 }
 .partidos-stats-archive{
   padding:14px;
@@ -912,7 +912,7 @@
   border-left:1px solid #f0dadd;
   border-radius:0;
   background:#fff7f7;
-  color:#a81019;
+  color:#527c12;
   font-size:17px;
   font-weight:900;
 }
