@@ -1,4 +1,4 @@
-const CACHE = 'jnn-shell-v1';
+const CACHE = 'jnn-shell-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/jnn-logo.webp', '/jnn-icon-192.webp', '/jnn-icon-512.webp'];
 
 self.addEventListener('install', event => {
