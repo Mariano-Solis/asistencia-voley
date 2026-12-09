@@ -404,7 +404,7 @@ function DualPlayerEdit({ player, onClose, onSaved }) {
             <input required value={data.last} placeholder="Apellido" onChange={e => setData(d => ({ ...d, last: e.target.value }))}/>
           </div>
           <div className="two">
-            <select value={data.sex} onChange={e => setData(d => ({ ...d, sex: e.target.value }))}><option value="female">Femenino</option><option value="male">Masculino</option></select>
+            <select value={data.sex} onChange={e => setData(d => ({ ...d, sex: e.target.value }))}><option value="female">Femenino</option></select>
             <input value={data.dni} placeholder="DNI" onChange={e => setData(d => ({ ...d, dni: e.target.value }))}/>
           </div>
           <input type="date" value={data.birth} onChange={e => setData(d => ({ ...d, birth: e.target.value }))}/>

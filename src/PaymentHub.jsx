@@ -405,7 +405,7 @@ function AdminPayments({ role }) {
 
       <div className="card payment-filter-card">
         <label>Mes<input type="month" value={period.slice(0, 7)} onChange={(e) => setPeriod(`${e.target.value}-01`)} /></label>
-        <label>Rama<select value={branch} onChange={(e) => setBranch(e.target.value)}><option value="">Todas</option><option value="female">Femenino</option><option value="male">Masculino</option></select></label>
+        <label>Rama<select value={branch} onChange={(e) => setBranch(e.target.value)}><option value="">Todas</option><option value="female">Femenino</option></select></label>
         <label>Categoría<select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}><option value="">Todas</option>{visibleCategories.map((c) => <option key={c.id} value={c.id}>{genderText(c.gender)} · {c.name}</option>)}</select></label>
         <label>Estado<select value={status} onChange={(e) => setStatus(e.target.value)}><option value="all">Todos</option><option value="paid">Validados</option><option value="review">Revisión manual</option><option value="pending">Pendientes</option><option value="rejected">Rechazados</option></select></label>
         <label className="payment-search">Buscar Jugador@<input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nombre y apellido" /></label>

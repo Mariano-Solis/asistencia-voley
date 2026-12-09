@@ -276,7 +276,7 @@ export default function LegacyPlayerSelfEdit() {
                   Sexo
                   <select value={sex} onChange={(e) => setSex(e.target.value)}>
                     <option value="female">Femenino</option>
-                    <option value="male">Masculino</option>
+                    
                   </select>
                 </label>
               </div>

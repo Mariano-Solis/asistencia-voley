@@ -241,7 +241,7 @@ export default function PartidosHub({allowedCategories=null,unrestricted=false,c
     </div>
 
     <div className="partidos-filters card">
-      <label>Rama<select value={branch} onChange={event=>{setBranch(event.target.value);setCategory("all");setInstitution("all");}}><option value="all">Todas</option>{branches.includes("female")&&<option value="female">Femenino</option>}{branches.includes("male")&&<option value="male">Masculino</option>}</select></label>
+      <label>Rama<select value={branch} onChange={event=>{setBranch(event.target.value);setCategory("all");setInstitution("all");}}><option value="all">Todas</option>{branches.includes("female")&&<option value="female">Femenino</option>}</select></label>
       <label>Equipo / Categoría<select value={category} onChange={event=>{setCategory(event.target.value);setInstitution("all");}}><option value="all">Todos</option>{categories.map(item=><option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
       <label>Institución<select value={institution} onChange={event=>setInstitution(event.target.value)}><option value="all">Todas</option>{institutions.map(item=><option key={item} value={item}>{item}</option>)}</select></label>
     </div>

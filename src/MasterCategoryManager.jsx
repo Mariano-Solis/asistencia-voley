@@ -4,7 +4,7 @@ import { supabase } from "./supabase";
 
 const SEASON_YEAR = 2026;
 const MASTER_MIN_AGE = 30;
-const MASTER_TEAMS = ["A", "B", "C", "D"];
+const MASTER_TEAMS = ["A", "B"];
 const OTHER_TEAMS = ["A", "B", "C", "D", "E"];
 
 function seasonAge(birthDate) {
@@ -267,7 +267,7 @@ export default function MasterCategoryManager() {
       )}
 
       <div className="master-rule-note">
-        <b>Masculino:</b> cuando un jugador queda en Primera y no hay una división adicional indicada, se asigna automáticamente al Equipo A. MASTER continúa siendo exclusivo de la rama Femenina.
+        En Junín, MASTER tiene dos equipos disponibles: A y B.
       </div>
 
       {message && <div className="message master-message">{message}</div>}

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { supabase } from "./supabase";
 
-const BRANCHES=[{value:"female",label:"Femenino"},{value:"male",label:"Masculino"}];
+const BRANCHES=[{value:"female",label:"Femenino"}];
 
 export default function PermissionsEnhancement(){
   const [host,setHost]=useState(null),[admins,setAdmins]=useState([]),[categories,setCategories]=useState([]),[prof,setProf]=useState(""),[branch,setBranch]=useState(""),[cat,setCat]=useState(""),[perm,setPerm]=useState({can_view:false,can_edit:false,can_attendance:false}),[msg,setMsg]=useState("");

@@ -221,7 +221,7 @@ export default function DualRoleSelfEnrollment() {
                 <input required placeholder="Apellido" value={last} onChange={e => setLast(e.target.value)} />
               </div>
               <div className="two">
-                <select value={sex} onChange={e => setSex(e.target.value)}><option value="female">Femenino</option><option value="male">Masculino</option></select>
+                <select value={sex} onChange={e => setSex(e.target.value)}><option value="female">Femenino</option></select>
                 <input required placeholder="DNI" value={dni} onChange={e => setDni(e.target.value)} />
               </div>
               <label className="field-label">Fecha de nacimiento<input required type="date" value={birth} onChange={e => setBirth(e.target.value)} /></label>

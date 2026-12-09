@@ -669,9 +669,9 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
         <label>
           <span>Rama</span>
           <select value={exportBranchMode} onChange={(event) => changeBranchMode(event.target.value)}>
-            <option value="all">Femenino y Masculino</option>
+            <option value="all">Todas las categorías femeninas</option>
             <option value="female">Solo Femenino</option>
-            <option value="male">Solo Masculino</option>
+            
           </select>
         </label>
 
@@ -771,7 +771,7 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
               <div className="programacion-category-dropdown-actions programacion-program-category-actions">
                 <button type="button" onClick={() => selectProgramCategories("all")}>Todas</button>
                 <button type="button" onClick={() => selectProgramCategories("female")}>Femenino</button>
-                <button type="button" onClick={() => selectProgramCategories("male")}>Masculino</button>
+                
                 <button type="button" onClick={() => setProgramCategoryKeys([])}>Ninguna</button>
               </div>
               <div className="programacion-category-dropdown-list">
@@ -801,7 +801,7 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
       <div className="programacion-program-filter-grid">
         <label className="programacion-program-filter-selector"><span>Rama</span>
           <select value={programBranch} onChange={(event) => setProgramBranch(event.target.value)}>
-            <option value="all">Todas Las Ramas</option><option value="female">Femenina</option><option value="male">Masculina</option>
+            <option value="all">Todas Las Ramas</option><option value="female">Femenina</option>
           </select>
         </label>
         <label className="programacion-program-filter-selector"><span>Día Específico</span>
@@ -877,7 +877,7 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
           <select value={fixtureBranch} onChange={(event) => changeFixtureBranch(event.target.value)}>
             <option value="all">Todas Las Ramas</option>
             <option value="female">Femenino</option>
-            <option value="male">Masculino</option>
+            
           </select>
         </label>
 
@@ -892,7 +892,7 @@ export default function ProgramacionHub({ allowedCategories = null, unrestricted
               <div className="programacion-category-dropdown-actions programacion-fixture-category-actions">
                 <button type="button" onClick={() => selectFixtureBranchCategories("all")}>Todas</button>
                 <button type="button" onClick={() => selectFixtureBranchCategories("female")}>Femenino</button>
-                <button type="button" onClick={() => selectFixtureBranchCategories("male")}>Masculino</button>
+                
                 <button type="button" onClick={() => { setFixtureCategoryKeys([]); setFixtureOpponent("all"); }}>Ninguna</button>
               </div>
               <div className="programacion-category-dropdown-list">

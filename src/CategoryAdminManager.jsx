@@ -229,7 +229,7 @@ export default function CategoryAdminManager() {
                 <input value={draft.name} onChange={event => setDraft(value => ({ ...value, name: event.target.value }))} placeholder="Nombre de categoría" />
                 <select value={draft.gender} onChange={event => setDraft(value => ({ ...value, gender: event.target.value }))}>
                   <option value="female">Femenino</option>
-                  <option value="male">Masculino</option>
+                  
                 </select>
                 <label><input type="checkbox" checked={draft.active} onChange={event => setDraft(value => ({ ...value, active: event.target.checked }))} /> Activa</label>
                 <button type="button" className="mgsm-category-save" disabled={busy} onClick={() => saveEdit(category)}>Guardar</button>

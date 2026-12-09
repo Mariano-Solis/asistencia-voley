@@ -171,7 +171,7 @@ export default function ProfessorSelfSignup() {
                   <div className="two">
                     <select value={sex} onChange={e => setSex(e.target.value)}>
                       <option value="female">Femenino</option>
-                      <option value="male">Masculino</option>
+                      
                     </select>
                     <input required placeholder="DNI" value={dni} onChange={e => setDni(e.target.value)} />
                   </div>

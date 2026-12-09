@@ -4,7 +4,6 @@ import { supabase } from "./supabase";
 
 const BRANCHES = [
   { value: "female", label: "Femenino" },
-  { value: "male", label: "Masculino" },
 ];
 
 const dateText = (v) => v ? new Date(`${v}T12:00:00`).toLocaleDateString("es-AR") : "—";

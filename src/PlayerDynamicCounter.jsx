@@ -87,7 +87,7 @@ export default function PlayerDynamicCounter() {
       <div className="player-counter-grid">
         <div className="player-counter-stat total"><span>Total</span><strong>{counts.total}</strong></div>
         <div className="player-counter-stat female"><span>Femenino</span><strong>{counts.female}</strong></div>
-        <div className="player-counter-stat male"><span>Masculino</span><strong>{counts.male}</strong></div>
+        
       </div>
     </section>,
     host

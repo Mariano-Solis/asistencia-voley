@@ -546,16 +546,6 @@ export function exportInstitutionAttendanceWorkbook({
         categoryRows: categoryRows.filter(row => row.gender === "Femenino"),
       }),
     },
-    {
-      name: "Masculino",
-      xml: buildInstitutionAttendanceSheetXml({
-        appName,
-        title: "Asistencia · Rama Masculina",
-        exportDate,
-        summary: male,
-        categoryRows: categoryRows.filter(row => row.gender === "Masculino"),
-      }),
-    },
   ];
 
   const stringsXml = sharedStringsXml();
