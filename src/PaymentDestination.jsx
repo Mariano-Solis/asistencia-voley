@@ -10,7 +10,13 @@ export function usePaymentDestination() {
   async function refresh() {
     const result = await supabase.from('payment_destination').select('alias,starts_on,ends_on').eq('id', 1).maybeSingle();
     if (result.error) setError('No se pudo consultar la cuenta de pagos.');
-    else { setError(''); setDestination(result.data || null); }
+    else {
+      setError('');
+      setDestination(previous => {
+        const next = result.data || null;
+        return JSON.stringify(previous) === JSON.stringify(next) ? previous : next;
+      });
+    }
     setLoading(false);
   }
   useEffect(() => {
