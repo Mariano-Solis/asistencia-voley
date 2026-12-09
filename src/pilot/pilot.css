@@ -37,3 +37,15 @@ main section,main form{background:var(--club-surface,#fff);color:var(--club-on-s
 .pilot-report{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:14px 0;border:1px solid #cbd5df;border-radius:12px;padding:12px}
 .pilot-report legend{font-weight:700}.pilot-report p{flex:1 1 100%;margin:0 0 4px}
 .pilot-report label{flex:1 1 160px;min-width:0}.pilot-report input{width:100%}
+
+.junin-app header{background:linear-gradient(105deg,#071029,#142957 58%,#1c3974);color:#fff}
+.junin-crest{width:72px;height:72px;border-radius:50%;flex:none;background-size:270.86px 100.57px;background-position:-7.14px -18.86px;background-repeat:no-repeat}
+.junin-app nav button.selected{background:#78a91c;color:#10210a}
+.junin-app{max-width:none;min-height:100vh;padding:0 24px 24px 250px}
+.junin-app>header{border-radius:0;padding:20px 26px;min-height:98px}
+.junin-app>nav{position:fixed;left:0;top:0;bottom:0;width:230px;z-index:5;overflow-y:auto;background:white;border-right:1px solid #e1e4eb;margin:0;padding:115px 10px 16px;display:flex;flex-direction:column;gap:3px}
+.junin-app>nav button{width:100%;text-align:left;background:transparent;color:#17222b;min-height:44px}
+.junin-app>nav button.selected{box-shadow:0 5px 17px #5e8b1830}
+.junin-app>nav button:last-child{margin-top:15px}
+.junin-app>nav::before{content:"";position:absolute;top:12px;left:73px;width:84px;height:84px;border-radius:50%;background-image:url('./junin-identity.png');background-size:316px 117px;background-position:-8px -22px;background-repeat:no-repeat}
+@media(max-width:700px){.junin-app{padding:0 12px 20px}.junin-app>nav{position:sticky;top:0;bottom:auto;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:6px;margin:0 -12px;background:#fff}.junin-app>nav::before{display:none}.junin-app>nav button{width:auto;min-width:max-content}.junin-app>nav button:last-child{margin-top:0}.junin-app>header{padding:15px;margin:0 -12px}}
