@@ -61,7 +61,7 @@ export default function PlayerPaymentDestination() {
     window.setTimeout(() => setCopied(""), 1800);
   }
 
-  if (!host || !destination) return null;
+  if (!host || !destination?.alias || !destination.starts_on || !destination.ends_on) return null;
 
   return createPortal(
     <section className="player-payment-destination" aria-label="Cuenta oficial para transferencias">
@@ -76,8 +76,8 @@ export default function PlayerPaymentDestination() {
       <div className="player-payment-destination-grid">
         <div className="player-payment-destination-item player-payment-destination-alias">
           <span>Alias</span>
-          <strong>{destination}</strong>
-          <button type="button" onClick={() => copyValue(destination, "alias")}>
+          <strong>{destination.alias}</strong>
+          <button type="button" onClick={() => copyValue(destination.alias, "alias")}>
             {copied === "alias" ? "✓ Alias copiado" : "📋 Copiar alias"}
           </button>
         </div>

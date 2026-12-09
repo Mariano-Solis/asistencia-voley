@@ -5,7 +5,6 @@ import { PaymentDestinationGate } from "./PaymentDestination";
 import { exportInstitutionalPaymentsWorkbook } from "./xlsxCategoryExport";
 
 const BUCKET = "payment-receipts";
-const PAYMENT_START_PERIOD = "2026-12-01";
 const FEES = [10000, 15000, 20000];
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "application/pdf"]);
@@ -36,27 +35,29 @@ function addMonths(period, amount = 1) {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-01`;
 }
 
-function maxEligiblePaymentPeriod() {
+function maxEligiblePaymentPeriod(destination) {
   const { year, month, day } = mendozaDateParts();
   const current = `${year}-${String(month).padStart(2, "0")}-01`;
-  if (current < PAYMENT_START_PERIOD) return null;
-  return day >= 25 ? addMonths(current, 1) : current;
+  if (!destination?.starts_on || !destination?.ends_on || current < destination.starts_on) return null;
+  const end = `${destination.ends_on.slice(0, 7)}-01`;
+  const eligible = day >= 25 ? addMonths(current, 1) : current;
+  return eligible > end ? end : eligible;
 }
 
-function oldestUnpaidPeriod(payments, maxPeriod = maxEligiblePaymentPeriod()) {
+function oldestUnpaidPeriod(payments, maxPeriod, startPeriod) {
   if (!maxPeriod) return null;
   const byPeriod = new Map((payments || []).map((row) => [row.period_month, row]));
-  for (let period = PAYMENT_START_PERIOD; period <= maxPeriod; period = addMonths(period, 1)) {
+  for (let period = startPeriod; period <= maxPeriod; period = addMonths(period, 1)) {
     const row = byPeriod.get(period);
     if (!row || row.validation_status !== "validated") return period;
   }
   return null;
 }
 
-function availablePaymentPeriods(maxPeriod = maxEligiblePaymentPeriod()) {
+function availablePaymentPeriods(maxPeriod, startPeriod) {
   if (!maxPeriod) return [];
   const result = [];
-  for (let period = PAYMENT_START_PERIOD; period <= maxPeriod; period = addMonths(period, 1)) result.push(period);
+  for (let period = startPeriod; period <= maxPeriod; period = addMonths(period, 1)) result.push(period);
   return result;
 }
 
@@ -274,8 +275,8 @@ function PaymentAnalytics({ stats, period, title = "Resumen De Pagos", subtitle 
   );
 }
 
-function buildPlayerPaymentStats(payments = [], maxPeriod, monthlyFee = 0) {
-  const periods = availablePaymentPeriods(maxPeriod);
+function buildPlayerPaymentStats(payments = [], maxPeriod, monthlyFee = 0, startPeriod) {
+  const periods = availablePaymentPeriods(maxPeriod, startPeriod);
   const byPeriod = new Map(payments.map((row) => [row.period_month, row]));
   const pseudoPlayers = periods.map((period) => ({
     id: period,
@@ -292,7 +293,7 @@ export function PlayerPaymentPanelInner({ player, onClose, embedded = false, des
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
-  const maxEligiblePeriod = maxEligiblePaymentPeriod();
+  const maxEligiblePeriod = maxEligiblePaymentPeriod(destination);
   const paymentsStarted = !!maxEligiblePeriod;
 
   async function load(clearMessage = false, showLoading = false) {
@@ -318,10 +319,10 @@ export function PlayerPaymentPanelInner({ player, onClose, embedded = false, des
 
   useEffect(() => { load(false, true); }, [player?.id]);
 
-  const period = oldestUnpaidPeriod(payments, maxEligiblePeriod);
+  const period = oldestUnpaidPeriod(payments, maxEligiblePeriod, destination.starts_on);
   const personalAnalytics = useMemo(
-    () => buildPlayerPaymentStats(payments, maxEligiblePeriod, player?.monthly_fee),
-    [payments, maxEligiblePeriod, player?.monthly_fee],
+    () => buildPlayerPaymentStats(payments, maxEligiblePeriod, player?.monthly_fee, destination.starts_on),
+    [payments, maxEligiblePeriod, player?.monthly_fee, destination.starts_on],
   );
   const current = period ? payments.find((row) => row.period_month === period) : null;
   const currentState = period ? stateOf(current) : { cls: "paid", label: "✓ Sin Cuotas Pendientes" };
@@ -334,7 +335,7 @@ export function PlayerPaymentPanelInner({ player, onClose, embedded = false, des
   }, [verifying, player?.id]);
 
   async function upload(file) {
-    if (!paymentsStarted) { setMessage("Los pagos comienzan en diciembre de 2026."); return; }
+    if (!paymentsStarted) { setMessage(`Los pagos comienzan el ${destination.starts_on}.`); return; }
     if (!period) { setMessage("✓ No Tenés Cuotas Habilitadas Pendientes."); return; }
     if (!file || !player?.monthly_fee || verifying) return;
     if (!ALLOWED_TYPES.has(file.type)) {
@@ -426,8 +427,8 @@ export function PlayerPaymentPanelInner({ player, onClose, embedded = false, des
 
         {!paymentsStarted ? <section className="stable-pay-start-notice">
           <span>📅</span>
-          <h3>Pagos A Partir De Diciembre</h3>
-          <p>La carga de pagos comienza en diciembre de 2026.</p>
+          <h3>Pagos A Partir De {periodLabel(destination.starts_on)}</h3>
+          <p>La carga de pagos comienza en el período configurado.</p>
         </section> : <>
         <OfficialAccount onCopy={copyAlias} destination={destination} />
 
@@ -473,14 +474,14 @@ export function PlayerPaymentPanelInner({ player, onClose, embedded = false, des
 }
 
 
-export function SuperAdminReceiptUploadInner({ player, onClose, onUploaded }) {
+export function SuperAdminReceiptUploadInner({ player, onClose, onUploaded, destination }) {
   const inputRef = useRef(null);
   const refreshInFlightRef = useRef(false);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
-  const maxEligiblePeriod = maxEligiblePaymentPeriod();
+  const maxEligiblePeriod = maxEligiblePaymentPeriod(destination);
   const paymentsStarted = !!maxEligiblePeriod;
 
   async function load(showLoading = false) {
@@ -503,7 +504,7 @@ export function SuperAdminReceiptUploadInner({ player, onClose, onUploaded }) {
 
   useEffect(() => { load(true); }, [player?.id]);
 
-  const period = oldestUnpaidPeriod(payments, maxEligiblePeriod);
+  const period = oldestUnpaidPeriod(payments, maxEligiblePeriod, destination.starts_on);
   const current = period ? payments.find((row) => row.period_month === period) : null;
   const verifying = current?.validation_status === "pending_validation";
   const currentState = period ? stateOf(current) : { cls: "paid", label: "✓ Sin Cuotas Pendientes" };
@@ -625,13 +626,13 @@ export function SuperAdminReceiptUploadInner({ player, onClose, onUploaded }) {
   );
 }
 
-export function AdminPaymentPanelInner({ role, userId, canApprovePayments = role === "super_admin", onClose, embedded = false }) {
-  const maxEligiblePeriod = maxEligiblePaymentPeriod();
-  const paymentPeriods = availablePaymentPeriods(maxEligiblePeriod);
+export function AdminPaymentPanelInner({ role, userId, canApprovePayments = role === "super_admin", onClose, embedded = false, destination }) {
+  const maxEligiblePeriod = maxEligiblePaymentPeriod(destination);
+  const paymentPeriods = availablePaymentPeriods(maxEligiblePeriod, destination.starts_on);
   const defaultPeriod = (() => {
-    if (!maxEligiblePeriod) return PAYMENT_START_PERIOD;
+    if (!maxEligiblePeriod) return destination.starts_on;
     const current = currentPeriod();
-    if (current < PAYMENT_START_PERIOD) return PAYMENT_START_PERIOD;
+    if (current < destination.starts_on) return destination.starts_on;
     return current <= maxEligiblePeriod ? current : maxEligiblePeriod;
   })();
   const [period, setPeriod] = useState(defaultPeriod);
@@ -895,8 +896,8 @@ export function AdminPaymentPanelInner({ role, userId, canApprovePayments = role
 
         {!paymentsStarted ? <section className="stable-pay-start-notice">
           <span>📅</span>
-          <h3>Pagos A Partir De Diciembre</h3>
-          <p>La carga de pagos comienza en diciembre de 2026.</p>
+          <h3>Pagos A Partir De {periodLabel(destination.starts_on)}</h3>
+          <p>La carga de pagos comienza en el período configurado.</p>
         </section> : <>
         <div className="stable-pay-period-picker">
           <label><span>Período</span><select value={period} onChange={(e) => setPeriod(e.target.value)}>{paymentPeriods.map((value) => <option key={value} value={value}>{periodLabel(value)}</option>)}</select></label>
@@ -1120,7 +1121,7 @@ function PaymentHubStableInner({ destination }) {
 
   if (!playerMode && !adminMode) return null;
 
-  const playerBanner = playerMode && !!maxEligiblePaymentPeriod() && !open ? (
+  const playerBanner = playerMode && !!maxEligiblePaymentPeriod(destination) && !open ? (
     <aside className="stable-pay-player-banner">
       <div><span>💳 CUOTA · {periodLabel(currentPeriod())}</span><strong>{destination.alias}</strong></div>
       <button type="button" onClick={copyAlias}>{copied ? "✓ Copiado" : "📋 Copiar Alias"}</button>
@@ -1132,23 +1133,23 @@ function PaymentHubStableInner({ destination }) {
     <>
       {playerHost && playerBanner && createPortal(playerBanner, playerHost)}
 
-      {adminMode && !!maxEligiblePaymentPeriod() && !open && (
+      {adminMode && !!maxEligiblePaymentPeriod(destination) && !open && (
         <button type="button" className="stable-pay-admin-launcher" onClick={() => setOpen(true)}>💳 <span>Pagos</span></button>
       )}
 
       {open && playerMode && identity.player && <PlayerPaymentPanelInner player={identity.player} destination={destination} onClose={() => setOpen(false)} />}
-      {open && adminMode && <AdminPaymentPanelInner role={identity.role} userId={identity.userId} onClose={() => setOpen(false)} />}
+      {open && adminMode && <AdminPaymentPanelInner role={identity.role} userId={identity.userId} destination={destination} onClose={() => setOpen(false)} />}
     </>
   );
 }
 export function PlayerPaymentPanel(props) {
-  return <PaymentDestinationGate>{destination => <PlayerPaymentPanelInner {...props} destination={destination} />}</PaymentDestinationGate>;
+  return <PaymentDestinationGate>{destination => <PlayerPaymentPanelInner key={`${destination.starts_on}:${destination.ends_on}`} {...props} destination={destination} />}</PaymentDestinationGate>;
 }
 export function SuperAdminReceiptUpload(props) {
-  return <PaymentDestinationGate admin>{() => <SuperAdminReceiptUploadInner {...props} />}</PaymentDestinationGate>;
+  return <PaymentDestinationGate admin>{destination => <SuperAdminReceiptUploadInner key={`${destination.starts_on}:${destination.ends_on}`} {...props} destination={destination} />}</PaymentDestinationGate>;
 }
 export function AdminPaymentPanel(props) {
-  return <PaymentDestinationGate admin>{() => <AdminPaymentPanelInner {...props} />}</PaymentDestinationGate>;
+  return <PaymentDestinationGate admin>{destination => <AdminPaymentPanelInner key={`${destination.starts_on}:${destination.ends_on}`} {...props} destination={destination} />}</PaymentDestinationGate>;
 }
 export default function PaymentHubStable() {
   return <PaymentDestinationGate>{destination => <PaymentHubStableInner destination={destination} />}</PaymentDestinationGate>;

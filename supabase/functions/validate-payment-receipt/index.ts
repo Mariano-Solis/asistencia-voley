@@ -8,7 +8,6 @@ const corsHeaders = {
 };
 
 const BUCKET = "payment-receipts";
-const PAYMENT_START_PERIOD = "2026-12-01";
 
 function mendozaDateParts() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -30,17 +29,19 @@ function addMonths(period: string, amount = 1) {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-01`;
 }
 
-function maxEligiblePaymentPeriod() {
+function maxEligiblePaymentPeriod(start: string, end: string) {
   const { year, month, day } = mendozaDateParts();
   const current = `${year}-${String(month).padStart(2, "0")}-01`;
-  if (current < PAYMENT_START_PERIOD) return null;
-  return day >= 25 ? addMonths(current, 1) : current;
+  if (current < start) return null;
+  const eligible = day >= 25 ? addMonths(current, 1) : current;
+  const endMonth = `${end.slice(0, 7)}-01`;
+  return eligible > endMonth ? endMonth : eligible;
 }
 
-function oldestUnpaidPeriod(payments: Array<{ period_month: string; validation_status: string }>, maxPeriod: string | null) {
+function oldestUnpaidPeriod(payments: Array<{ period_month: string; validation_status: string }>, maxPeriod: string | null, start: string) {
   if (!maxPeriod) return null;
   const byPeriod = new Map(payments.map((row) => [row.period_month, row]));
-  for (let period = PAYMENT_START_PERIOD; period <= maxPeriod; period = addMonths(period, 1)) {
+  for (let period = start; period <= maxPeriod; period = addMonths(period, 1)) {
     const row = byPeriod.get(period);
     if (!row || row.validation_status !== "validated") return period;
   }
@@ -75,8 +76,8 @@ Deno.serve(async (req: Request) => {
     const { data: userData, error: userError } = await userClient.auth.getUser();
     if (userError || !userData.user) return reply(401, { error: "Sesión inválida o vencida." });
 
-    const { data: destination, error: destinationError } = await admin.from("payment_destination").select("alias").eq("id", 1).maybeSingle();
-    if (destinationError || !destination?.alias) return reply(503, { error: "El administrador general todavía no configuró el alias de pagos." });
+    const { data: destination, error: destinationError } = await admin.from("payment_destination").select("alias,starts_on,ends_on").eq("id", 1).maybeSingle();
+    if (destinationError || !destination?.alias || !destination.starts_on || !destination.ends_on) return reply(503, { error: "El administrador general todavía no configuró el alias de pagos." });
 
     const payload = await req.json();
     const receiptPath = String(payload?.receipt_path || "");
@@ -86,9 +87,9 @@ Deno.serve(async (req: Request) => {
     const requestedPlayerId = String(payload?.player_id || "").trim();
 
     if (!/^\d{4}-\d{2}-01$/.test(periodMonth)) return reply(400, { error: "Período inválido." });
-    if (periodMonth < PAYMENT_START_PERIOD) return reply(400, { error: "El registro de pagos comienza en diciembre de 2026." });
-    const maxEligiblePeriod = maxEligiblePaymentPeriod();
-    if (!maxEligiblePeriod) return reply(400, { error: "La carga de pagos comienza en diciembre de 2026." });
+    if (periodMonth < destination.starts_on || periodMonth > `${destination.ends_on.slice(0, 7)}-01`) return reply(400, { error: "El período está fuera de las fechas de cobro configuradas." });
+    const maxEligiblePeriod = maxEligiblePaymentPeriod(destination.starts_on, destination.ends_on);
+    if (!maxEligiblePeriod) return reply(400, { error: "El período de cobro todavía no comenzó." });
     if (!ALLOWED_TYPES.has(receiptType)) return reply(400, { error: "Tipo de archivo no permitido." });
 
     let player: { id: string; user_id: string | null; monthly_fee: number | null; active: boolean } | null = null;
@@ -141,7 +142,7 @@ Deno.serve(async (req: Request) => {
 
     if (previousError) return reply(500, { error: "No Se Pudo Verificar El Historial De Pagos." });
 
-    const expectedPeriod = oldestUnpaidPeriod(previousPayments || [], maxEligiblePeriod);
+    const expectedPeriod = oldestUnpaidPeriod(previousPayments || [], maxEligiblePeriod, destination.starts_on);
     if (!expectedPeriod) return reply(409, { error: "No Tenés Cuotas Habilitadas Pendientes." });
     if (periodMonth !== expectedPeriod) {
       return reply(409, { error: `El Período Correcto A Pagar Es ${expectedPeriod.slice(0, 7)}.` });
